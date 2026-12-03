@@ -173,6 +173,8 @@ GN.PACKS = [
   { id: 'mix', name: 'De grote mix', emoji: '🎉', desc: 'Van alles wat: de TV kiest een afwisselende avond.' },
   { id: 'feest', name: 'Feestje', emoji: '🥳', desc: 'Lachen en elkaar afkraken: grapjas-duels, wie van ons, liever-of en kaarten.', rounds: ['duel', 'waarsch', 'liever', 'kaarten', 'kudde', 'emoji', 'tf'] },
   { id: 'zwart', name: 'Zwart & grof', emoji: '🖤', desc: '18+. Zwarte humor, grove kaarten en smakeloze duels. Niet voor teerhartigen.', spice: 3, rounds: ['kaarten', 'duel', 'waarsch', 'liever', 'wiezei', 'bluff', 'kudde'] },
+  { id: 'smerig', name: 'Snel & smerig', emoji: '🌶️', desc: '18+ en kort: kaarten, duels, wie van ons en liever-of. Ideaal na een paar drankjes.', length: 'kort', spice: 3, rounds: ['kaarten', 'duel', 'waarsch', 'liever', 'tf'] },
+  { id: 'verhalen', name: 'Verhalenavond', emoji: '📖', desc: 'Verzinnen, liegen en vertellen: invulverhaal, verhalenketting, echt of verzonnen en bluffen.', rounds: ['invul', 'ketting', 'echt', 'bluff', 'leugen', 'telefoon'] },
   { id: 'snel', name: 'Snel potje', emoji: '⚡', desc: 'Kort en vlot: meerkeuze, waar of nep, emoji\'s en hoger/lager.', length: 'kort', rounds: ['mc', 'tf', 'emoji', 'hl'] },
   { id: 'kennis', name: 'Kennisquiz', emoji: '🧠', desc: 'Voor de betweters: vragen, schatten, volgorde, Lingo en De Puzzel.', rounds: ['mc', 'tf', 'emoji', 'hl', 'num', 'order', 'lingo', 'puzzel'] },
   { id: 'bluf', name: 'Bluf & bedrog', emoji: '🤥', desc: 'Liegen, verzinnen en elkaar erin luizen.', rounds: ['bluff', 'echt', 'leugen', 'wiezei', 'tf', 'duel'] },

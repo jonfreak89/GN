@@ -28,7 +28,6 @@
     { type: 'ken', spice: 3, q: 'Wat is voor {naam} de grootste afknapper in bed?', self: 'Wat is voor jou de grootste afknapper in bed?', options: ['Sokken aan', 'Slechte adem', 'Te veel praten', 'Meteen in slaap vallen'] },
     { type: 'ken', spice: 3, q: 'Wat zou {naam} doen als iemand een sekstape van hem of haar vindt?', options: ['Ontkennen', 'Doodschamen', 'Vragen of het er goed uitziet', 'Meteen naar de advocaat'] },
     { type: 'ken', spice: 3, q: 'Waar zou {naam} het liefst een wilde nacht hebben?', options: ['Hotel', 'Strand', 'Auto', 'Gewoon thuis'] },
-    { type: 'ken', spice: 3, q: 'Hoe zou {naam} het liefst doodgaan?', options: ['In de slaap', 'Tijdens de seks', 'Met een knal op een feest', 'Heel oud en chagrijnig'] },
 
     // ---------- Hoeveel van jullie… ----------
     { type: 'poll', spice: 1, q: 'Hoeveel van jullie hebben ooit een plant laten doodgaan door te veel water?' },

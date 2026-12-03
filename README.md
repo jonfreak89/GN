@@ -86,13 +86,13 @@ Extra's: de laatste plaats kiest de categorie, power-ups (Dubbel, 50/50, Stelen,
 
 **Ganzenbord:** kies als spelvorm *Ganzenbord* in plaats van *Quizshow*. Dan speel je korte rondes (kort 8, normaal 12, lang 16) en na elke ronde gooit iedereen op zijn telefoon de dobbelsteen. De beste drie van de ronde krijgen 3, 2 of 1 bonusstap. Met ganzen, brug, herberg, put, doolhof, gevangenis, dood, kansvakjes en sterren (power-up). Wie precies op 40 komt, wint.
 
-**Avonden:** de spelleider kiest met één tik een kant-en-klare avond: De grote mix, Snel potje, Kennisquiz, Bluf & bedrog, Ken je elkaar?, Samen sterk, Creatief, Ganzenbord, Feestje, 🖤 Zwart & grof (18+), Sinterklaasavond, Kerstavond, Nerd-avond of Jaren 80 & 90. Onder *Zelf samenstellen* kun je alles nog met de hand aan- en uitzetten.
+**Avonden:** de spelleider kiest met één tik een kant-en-klare avond: De grote mix, Snel potje, Kennisquiz, Bluf & bedrog, Ken je elkaar?, Samen sterk, Creatief, Ganzenbord, Feestje, 🖤 Zwart & grof (18+), 🌶️ Snel & smerig (18+), 📖 Verhalenavond, Sinterklaasavond, Kerstavond, Nerd-avond of Jaren 80 & 90. Onder *Zelf samenstellen* kun je alles nog met de hand aan- en uitzetten.
 
 **Thema-avonden:** 🎁 Sinterklaasavond (met pepernoten op het scherm), 🎄 Kerstavond (met sneeuw), 🧙 Nerd-avond (fantasy, sci-fi, superhelden, games, film, wetenschap) of 📼 Jaren 80 & 90 (jaren, kinder-tv, reclames, muziek, games, film). Het thema verandert ook de look op TV en telefoon.
 
 **Spice levels:** 😇 Braaf (kennis en rare weetjes) · 😈 Pittig (+ donkere humor) · 🌶️ Stout (+ 18+).
 
-**44 categorieën** (waarvan Sinterklaas en Kerst alleen op hun eigen avond), van Kennis (o.a. Nederland, geschiedenis, kunst & cultuur, merken & bedrijven, reizen) en Nerd (fantasy, sci-fi, superhelden) tot Nostalgie, Grappig & raar (o.a. domme criminelen, bier & kroeg), Donker (o.a. onopgeloste mysteries, oorlog & spionage, stomme doden), Pittig (kater & feestjes) en Stout (o.a. stoute geschiedenis). Samen bijna 2.000 vaste vragen, plus gegenereerde.
+**44 categorieën** (waarvan Sinterklaas en Kerst alleen op hun eigen avond), van Kennis (o.a. Nederland, geschiedenis, kunst & cultuur, merken & bedrijven, reizen) en Nerd (fantasy, sci-fi, superhelden) tot Nostalgie, Grappig & raar (o.a. domme criminelen, bier & kroeg), Donker (o.a. onopgeloste mysteries, oorlog & spionage, stomme doden), Pittig (kater & feestjes) en Stout (o.a. stoute geschiedenis). Samen ruim 2.100 vaste vragen, plus gegenereerde.
 
 **Nooit dezelfde vragen:** de TV onthoudt welke vragen al geweest zijn en herhaalt pas als een categorie op is. Schatten, volgorde en hoofdsteden worden ook gegenereerd uit datatabellen (duizenden combinaties).
 
