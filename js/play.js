@@ -93,7 +93,7 @@
     }
     renderBar();
     const v = view;
-    ['nerd', 'retro', 'sint', 'kerst', 'bios'].forEach((t) => document.body.classList.toggle('theme-' + t, v.theme === t));
+    ['nerd', 'retro', 'sint', 'kerst', 'bios', 'gamer'].forEach((t) => document.body.classList.toggle('theme-' + t, v.theme === t));
     const json = JSON.stringify(Object.assign({}, v, { remaining: 0, deadline: 0 }));
     const live = v.screen === 'lobby' || v.screen === 'host' || v.screen === 'end';
     if (v.key !== shownKey || redrawing || (live && json !== shownJson)) {

@@ -83,6 +83,23 @@ body.theme-nerd {
   background-size: 40px 40px, 40px 40px, auto, auto;
 }
 body.theme-nerd .logo .g, body.theme-nerd .logo .n { letter-spacing: 0.04em; }
+body.theme-gamer {
+  --ink: #07060f;
+  --ink-2: #110f22;
+  --ink-3: #1d1940;
+  --line: rgba(120, 255, 120, 0.2);
+  --text: #f1fff0;
+  --muted: #a7c9a4;
+  --amber: #ffe14d;
+  --pink: #ff4fa3;
+  --mint: #6dff6d;
+  --sky: #4dc3ff;
+  --display: 'Orbitron', 'Rubik', system-ui, sans-serif;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 2px, transparent 2px 4px),
+    radial-gradient(55% 45% at 50% -10%, rgba(109, 255, 109, 0.22), transparent 70%),
+    radial-gradient(40% 40% at 0% 100%, rgba(255, 79, 163, 0.18), transparent 70%);
+}
 body.theme-bios {
   --ink: #12060a;
   --ink-2: #220b12;

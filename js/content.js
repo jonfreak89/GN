@@ -30,6 +30,8 @@
     { id: 'scifi', name: 'Sci-fi (Dune, Star Wars & co)', emoji: '🚀', group: 'Nerd', spice: 1 },
     { id: 'superhelden', name: 'Superhelden', emoji: '🦸', group: 'Nerd', spice: 1 },
     { id: 'anime', name: 'Anime & manga', emoji: '🍥', group: 'Nerd', spice: 1 },
+    { id: 'gameseries', name: 'Gameseries & franchises', emoji: '🕹️', group: 'Nerd', spice: 1 },
+    { id: 'gamehelden', name: 'Gamepersonages', emoji: '👾', group: 'Nerd', spice: 1 },
     // Nostalgie
     { id: 'jaren', name: 'Jaren 80, 90 & 00', emoji: '📼', group: 'Nostalgie', spice: 1 },
     { id: 'kindertv', name: 'Kinder-tv van vroeger', emoji: '📺', group: 'Nostalgie', spice: 1 },
@@ -194,5 +196,6 @@ GN.PACKS = [
   { id: 'kerst', name: 'Kerstavond', emoji: '🎄', desc: 'Kerstfilms, kerstliedjes en gourmetten. Met sneeuw.', theme: 'kerst', rounds: ['mc', 'tf', 'emoji', 'num', 'bluff', 'order', 'kudde', 'golf', 'top5', 'woord'] },
   { id: 'nerd', name: 'Nerd-avond', emoji: '🧙', desc: 'Fantasy, sci-fi, superhelden, games en anime.', theme: 'nerd', rounds: ['mc', 'tf', 'emoji', 'hl', 'num', 'bluff', 'order', 'lingo', 'puzzel'] },
   { id: 'bios', name: 'Film- & tv-avond', emoji: '🍿', desc: 'Films, series, Disney, anime en superhelden.', theme: 'bios', rounds: ['mc', 'tf', 'emoji', 'num', 'bluff', 'order', 'hl'] },
+  { id: 'gamer', name: 'Game-avond', emoji: '🕹️', desc: 'Gameseries, gamepersonages, consoles en anime.', theme: 'gamer', rounds: ['mc', 'tf', 'emoji', 'num', 'bluff', 'order', 'lingo'] },
   { id: 'retro', name: 'Jaren 80 & 90', emoji: '📼', desc: 'Nostalgie: tv van vroeger, oude reclames en foute hits.', theme: 'retro', rounds: ['mc', 'tf', 'emoji', 'hl', 'num', 'bluff', 'order', 'kudde', 'top5'] },
 ];

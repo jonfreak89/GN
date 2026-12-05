@@ -469,7 +469,7 @@
     const id = t ? t.id : '';
     if (id === themeNow) return;
     themeNow = id;
-    document.body.classList.remove('theme-nerd', 'theme-retro', 'theme-sint', 'theme-kerst', 'theme-bios');
+    document.body.classList.remove('theme-nerd', 'theme-retro', 'theme-sint', 'theme-kerst', 'theme-bios', 'theme-gamer');
     if (id) document.body.classList.add('theme-' + id);
     Show.setFall(id === 'kerst' ? 'snow' : id === 'sint' ? 'noten' : null);
   }

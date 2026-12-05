@@ -1,0 +1,50 @@
+/* Game Night – Games: geschiedenis, consoles, gametaal en extra gameseries. */
+(function (root) {
+  const GN = root.GN;
+  const ord = (q, lo, hi, items, fmt) => Object.assign({ type: 'order', q, lo, hi, items }, fmt ? { fmt } : {});
+  const tijd = (q, items) => ord(q, 'Eerst', 'Laatst', items);
+
+  GN.addQuestions('games', [
+    { type: 'mc', q: 'Welke Japanse gamemaker bedacht Mario, Zelda en Donkey Kong?', a: ['Shigeru Miyamoto', 'Hideo Kojima', 'Satoru Iwata', 'Yuji Naka'] },
+    { type: 'mc', q: 'Wat maakte Nintendo oorspronkelijk, voordat het games maakte?', a: ['Speelkaarten', 'Stofzuigers', 'Fietsen', 'Radio\'s'] },
+    { type: 'bluff', q: 'Duizenden onverkochte cartridges van de mislukte E.T.-game werden in 1983 ___.', answer: 'begraven op een vuilstort in de woestijn van New Mexico', decoys: ['in zee gedumpt bij Florida', 'omgesmolten tot frisbees', 'gratis uitgedeeld op scholen'] },
+    { type: 'mc', q: 'Bij welke game hoort het grootste prijzengeld uit de esportsgeschiedenis, op het toernooi The International?', a: ['Dota 2', 'League of Legends', 'Fortnite', 'Counter-Strike'] },
+    { type: 'mc', q: 'Wat is Twitch?', a: ['Een platform om live te streamen, vooral games', 'Een spelcomputer', 'Een gamecontroller', 'Een esportsteam'] },
+    { type: 'mc', q: 'Wat is een "Easter egg" in een game?', a: ['Een verborgen grapje of geheim', 'Een paasevenement', 'Een bonuslevel met eieren', 'Een bug die het spel laat crashen'] },
+    { type: 'mc', q: 'In welke Atari-game zat een van de eerste bekende Easter eggs, de naam van de maker in een geheime kamer?', a: ['Adventure', 'Pong', 'Asteroids', 'Pitfall'] },
+    { type: 'mc', q: 'Wat betekent "AFK"?', a: ['Away from keyboard', 'Always fight kills', 'Attack for keeps', 'All friends kicked'] },
+    { type: 'mc', q: 'Wat is een "rage quit"?', a: ['Boos stoppen met spelen midden in een potje', 'Een speciale aanval', 'Een eindbaas die boos wordt', 'Een snelle manier om te winnen'] },
+    { type: 'mc', q: 'Wat bedoelen gamers met "pay to win"?', a: ['Dat je met echt geld voordeel kunt kopen', 'Dat je betaald wordt als je wint', 'Dat je moet betalen om mee te doen aan toernooien', 'Een gokspel in een game'] },
+    { type: 'tf', q: 'België verbood in 2018 loot boxes waarvoor je met echt geld betaalt.', a: true },
+    { type: 'mc', q: 'Waar staat "DLC" voor?', a: ['Downloadable content', 'Digital level code', 'Direct live chat', 'Double loot chance'] },
+    { type: 'mc', q: 'Wat is een "roguelike"?', a: ['Een game met willekeurige levels waarin je bij doodgaan opnieuw begint', 'Een game over schurken', 'Een sluipgame', 'Een game zonder geluid'] },
+    { type: 'mc', q: 'In welke Duitse stad wordt de grote gamebeurs Gamescom gehouden?', a: ['Keulen', 'Berlijn', 'München', 'Hamburg'] },
+    { type: 'tf', q: 'De beroemde gamebeurs E3 in Los Angeles bestaat niet meer.', a: true },
+    { type: 'mc', q: 'Welke Utrechtse studio maakte Awesomenauts?', a: ['Ronimo Games', 'Guerrilla Games', 'Vlambeer', 'Abbey Games'] },
+    { type: 'mc', q: 'Welke Nederlandse gaming-YouTuber heet eigenlijk Jordi van den Bussche?', a: ['Kwebbelkop', 'Enzo Knol', 'Jacksepticeye', 'Gamemeneer'] },
+    { type: 'mc', q: 'Wat was de allereerste spelcomputer voor thuis (1972)?', a: ['Magnavox Odyssey', 'Atari 2600', 'Commodore 64', 'NES'] },
+    { type: 'mc', q: 'Welke draagbare Nintendo had twee schermen?', a: ['Nintendo DS', 'Game Boy Advance', 'Virtual Boy', 'Game Boy Color'] },
+    { type: 'mc', q: 'Welke draagbare spelcomputer maakte Valve?', a: ['Steam Deck', 'PSP', 'N-Gage', 'Switch Lite'] },
+    { type: 'mc', q: 'Wat was de Virtual Boy van Nintendo?', a: ['Een mislukte 3D-console met alleen rode beelden', 'Een robotspeelgoed', 'Een VR-bril uit 2020', 'Een virtuele huisdier-app'] },
+    tijd('Zet deze draagbare spelcomputers in volgorde van verschijnen', [['Game & Watch', 1980], ['Game Boy', 1989], ['Game Boy Advance', 2001], ['Nintendo DS', 2004], ['Steam Deck', 2022]]),
+    { type: 'num', q: 'Hoeveel knoppen heeft een NES-controller naast het kruis?', answer: 4, fact: 'A, B, Start en Select.' },
+    { type: 'mc', q: 'Welke game werd meegeleverd met de originele Game Boy?', a: ['Tetris', 'Super Mario Land', 'Pokémon', 'Zelda'] },
+    { type: 'mc', q: 'Welke arcadegame laat je dansen op pijlen op de vloer?', a: ['Dance Dance Revolution', 'Just Dance', 'Guitar Hero', 'Beat Saber'] },
+    { type: 'mc', q: 'Bij welke game speel je met een plastic gitaar mee met rocknummers?', a: ['Guitar Hero', 'SingStar', 'Rock Band Hero', 'Beat Saber'] },
+    { type: 'mc', q: 'Wat doe je in GeoGuessr?', a: ['Raden waar je bent op Street View-beelden', 'Landen veroveren', 'Een wereldkaart tekenen', 'Hoofdsteden typen'] },
+    { type: 'mc', q: 'Bij welke game hak je in VR met lichtzwaarden op blokjes op de maat van muziek?', a: ['Beat Saber', 'Superhot', 'Half-Life: Alyx', 'Pistol Whip'] },
+    { type: 'mc', q: 'Welke Nintendo-console verkocht het slechtst van deze vier?', a: ['Wii U', 'Wii', 'Switch', 'DS'] },
+    { type: 'mc', q: 'Wat is een "speedrunner" die een "glitch" gebruikt?', a: ['Iemand die een fout in het spel benut om sneller te zijn', 'Iemand die vals speelt met een cheatcode', 'Iemand die het spel opnieuw opstart', 'Iemand die zonder geluid speelt'] },
+    { type: 'mc', q: 'Wat is "Games Done Quick"?', a: ['Een speedrun-marathon voor het goede doel', 'Een gamewinkel', 'Een snelle racegame', 'Een quiz op tv'] },
+    { type: 'mc', q: 'Wie is de oprichter van Minecraft-maker Mojang, bijgenaamd Notch?', a: ['Markus Persson', 'Gabe Newell', 'John Carmack', 'Toby Fox'] },
+    { type: 'mc', q: 'Wie is de baas van Valve, bekend van de memes over "Half-Life 3"?', a: ['Gabe Newell', 'Tim Sweeney', 'Phil Spencer', 'Todd Howard'] },
+    { type: 'mc', q: 'Welke Bethesda-baas zei over Fallout 4: "It just works"?', a: ['Todd Howard', 'Gabe Newell', 'Hideo Kojima', 'Cliff Bleszinski'] },
+    { type: 'tf', q: 'De eerste game die in de ruimte werd gespeeld, was Tetris op een Game Boy.', a: true },
+    { type: 'mc', q: 'In welk Mario-spel zit de beroemde "Minus World", een eindeloos waterlevel door een glitch?', a: ['Super Mario Bros.', 'Super Mario 64', 'Super Mario World', 'Mario Kart'] },
+    { type: 'mc', q: 'Wat is "Wii Fit"?', a: ['Een fitnessgame met een balansplank', 'Een dansmat', 'Een hardloopgame met een armband', 'Een vechtspel'] },
+    { type: 'mc', q: 'Welk Nintendo-accessoire maakte van karton bouwpakketten voor de Switch?', a: ['Nintendo Labo', 'Nintendo Craft', 'Switch Box', 'Cardboard Kit'] },
+    { type: 'mc', q: 'Waar staat de "N" voor in N64?', a: ['Nintendo', 'Next', 'Nexus', 'Neo'] },
+    { type: 'num', q: 'Hoeveel bits had de Nintendo 64 volgens zijn naam?', answer: 64 },
+    { type: 'mc', q: 'Welk gamekarakter wordt vaak genoemd als eerste gamemascotte?', a: ['Pac-Man', 'Mario', 'Sonic', 'Q*bert'] },
+  ]);
+})(typeof window !== 'undefined' ? window : globalThis);
