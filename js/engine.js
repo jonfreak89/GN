@@ -36,7 +36,8 @@
   const THEMES = {
     sint: { name: 'Sinterklaas', emoji: '🎁', cats: ['sinterklaas', 'eten', 'nederland', 'kindertv', 'jaren', 'reclames'] },
     kerst: { name: 'Kerst', emoji: '🎄', cats: ['kerst', 'film', 'muziek', 'eten', 'weetjes', 'disney'] },
-    nerd: { name: 'Nerd-avond', emoji: '🧙', cats: ['fantasy', 'scifi', 'superhelden', 'games', 'film', 'wetenschap', 'mythologie'] },
+    nerd: { name: 'Nerd-avond', emoji: '🧙', cats: ['fantasy', 'scifi', 'superhelden', 'games', 'film', 'wetenschap', 'mythologie', 'anime'] },
+    bios: { name: 'Film- & tv-avond', emoji: '🍿', cats: ['film', 'series', 'disney', 'anime', 'superhelden', 'scifi', 'fantasy'] },
     retro: { name: 'Jaren 80 & 90', emoji: '📼', cats: ['jaren', 'kindertv', 'reclames', 'muziek', 'games', 'film'] },
   };
   // Ganzenbord: 40 vakjes, met de klassieke speciale vakjes

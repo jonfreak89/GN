@@ -14,6 +14,7 @@
     { id: 'dieren', name: 'Dieren', emoji: '🦒', group: 'Kennis', spice: 1 },
     { id: 'eten', name: 'Eten, drinken & bier', emoji: '🍺', group: 'Kennis', spice: 1 },
     { id: 'film', name: 'Films & series', emoji: '🎬', group: 'Kennis', spice: 1 },
+    { id: 'series', name: 'Tv-series & shows', emoji: '🛋️', group: 'Kennis', spice: 1 },
     { id: 'games', name: 'Games', emoji: '🎮', group: 'Kennis', spice: 1 },
     { id: 'muziek', name: 'Muziek', emoji: '🎵', group: 'Kennis', spice: 1 },
     { id: 'sinterklaas', name: 'Sinterklaas', emoji: '🎁', group: 'Seizoen', spice: 1, season: true },
@@ -28,6 +29,7 @@
     { id: 'fantasy', name: 'Fantasy (Tolkien, Potter & co)', emoji: '🧙', group: 'Nerd', spice: 1 },
     { id: 'scifi', name: 'Sci-fi (Dune, Star Wars & co)', emoji: '🚀', group: 'Nerd', spice: 1 },
     { id: 'superhelden', name: 'Superhelden', emoji: '🦸', group: 'Nerd', spice: 1 },
+    { id: 'anime', name: 'Anime & manga', emoji: '🍥', group: 'Nerd', spice: 1 },
     // Nostalgie
     { id: 'jaren', name: 'Jaren 80, 90 & 00', emoji: '📼', group: 'Nostalgie', spice: 1 },
     { id: 'kindertv', name: 'Kinder-tv van vroeger', emoji: '📺', group: 'Nostalgie', spice: 1 },
@@ -190,6 +192,7 @@ GN.PACKS = [
   { id: 'bord', name: 'Ganzenbord', emoji: '🪿', desc: 'Korte rondes, dobbelen en als eerste op vakje 40 staan.', mode: 'bord' },
   { id: 'sint', name: 'Sinterklaasavond', emoji: '🎁', desc: 'Pakjesavond-quiz met vragen over de Sint, pepernoten en surprises.', theme: 'sint', rounds: ['mc', 'tf', 'emoji', 'num', 'bluff', 'order', 'kudde', 'top5', 'invul', 'teken'] },
   { id: 'kerst', name: 'Kerstavond', emoji: '🎄', desc: 'Kerstfilms, kerstliedjes en gourmetten. Met sneeuw.', theme: 'kerst', rounds: ['mc', 'tf', 'emoji', 'num', 'bluff', 'order', 'kudde', 'golf', 'top5', 'woord'] },
-  { id: 'nerd', name: 'Nerd-avond', emoji: '🧙', desc: 'Fantasy, sci-fi, superhelden en games.', theme: 'nerd', rounds: ['mc', 'tf', 'emoji', 'hl', 'num', 'bluff', 'order', 'lingo', 'puzzel'] },
+  { id: 'nerd', name: 'Nerd-avond', emoji: '🧙', desc: 'Fantasy, sci-fi, superhelden, games en anime.', theme: 'nerd', rounds: ['mc', 'tf', 'emoji', 'hl', 'num', 'bluff', 'order', 'lingo', 'puzzel'] },
+  { id: 'bios', name: 'Film- & tv-avond', emoji: '🍿', desc: 'Films, series, Disney, anime en superhelden.', theme: 'bios', rounds: ['mc', 'tf', 'emoji', 'num', 'bluff', 'order', 'hl'] },
   { id: 'retro', name: 'Jaren 80 & 90', emoji: '📼', desc: 'Nostalgie: tv van vroeger, oude reclames en foute hits.', theme: 'retro', rounds: ['mc', 'tf', 'emoji', 'hl', 'num', 'bluff', 'order', 'kudde', 'top5'] },
 ];

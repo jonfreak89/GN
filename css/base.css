@@ -83,6 +83,19 @@ body.theme-nerd {
   background-size: 40px 40px, 40px 40px, auto, auto;
 }
 body.theme-nerd .logo .g, body.theme-nerd .logo .n { letter-spacing: 0.04em; }
+body.theme-bios {
+  --ink: #12060a;
+  --ink-2: #220b12;
+  --ink-3: #3a121e;
+  --line: rgba(255, 200, 90, 0.2);
+  --text: #fff4e2;
+  --muted: #d6b79a;
+  --amber: #ffc24a;
+  --pink: #ff4d6d;
+  background-image:
+    radial-gradient(50% 45% at 50% -8%, rgba(255, 214, 120, 0.28), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(120, 10, 30, 0.35) 0 22px, rgba(60, 4, 16, 0.35) 22px 44px);
+}
 body.theme-retro {
   --ink: #170530;
   --ink-2: #261047;
