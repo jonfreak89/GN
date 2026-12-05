@@ -92,7 +92,7 @@ Extra's: de laatste plaats kiest de categorie, power-ups (Dubbel, 50/50, Stelen,
 
 **Spice levels:** 😇 Braaf (kennis en rare weetjes) · 😈 Pittig (+ donkere humor) · 🌶️ Stout (+ 18+).
 
-**44 categorieën** (waarvan Sinterklaas en Kerst alleen op hun eigen avond), van Kennis (o.a. Nederland, geschiedenis, kunst & cultuur, merken & bedrijven, reizen) en Nerd (fantasy, sci-fi, superhelden) tot Nostalgie, Grappig & raar (o.a. domme criminelen, bier & kroeg), Donker (o.a. onopgeloste mysteries, oorlog & spionage, stomme doden), Pittig (kater & feestjes) en Stout (o.a. stoute geschiedenis). Samen ruim 2.100 vaste vragen, plus gegenereerde.
+**50 categorieën** (waarvan Sinterklaas en Kerst alleen op hun eigen avond), van Kennis (o.a. Nederland, geschiedenis, mythologie, taal & spreekwoorden, Disney & animatie, film & series, merken & bedrijven) en Nerd (fantasy, sci-fi, superhelden) tot Nostalgie, Grappig & raar (o.a. domme criminelen, bier & kroeg), Donker (o.a. onopgeloste mysteries, oorlog & spionage, stomme doden), Pittig (kater, foute feestjes & festivals, schaamte & blunders) en Stout (o.a. stoute geschiedenis, seks in het dierenrijk). Samen ruim 2.350 vaste vragen, plus gegenereerde.
 
 **Nooit dezelfde vragen:** de TV onthoudt welke vragen al geweest zijn en herhaalt pas als een categorie op is. Schatten, volgorde en hoofdsteden worden ook gegenereerd uit datatabellen (duizenden combinaties).
 

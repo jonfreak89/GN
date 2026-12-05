@@ -21,6 +21,9 @@
     { id: 'kunst', name: 'Kunst & cultuur', emoji: '🖼️', group: 'Kennis', spice: 1 },
     { id: 'merken', name: 'Merken & bedrijven', emoji: '🏷️', group: 'Kennis', spice: 1 },
     { id: 'reizen', name: 'Reizen & vakantie', emoji: '✈️', group: 'Kennis', spice: 1 },
+    { id: 'mythologie', name: 'Mythologie', emoji: '⚡', group: 'Kennis', spice: 1 },
+    { id: 'taal', name: 'Taal & spreekwoorden', emoji: '🗣️', group: 'Kennis', spice: 1 },
+    { id: 'disney', name: 'Disney & animatie', emoji: '🏰', group: 'Kennis', spice: 1 },
     // Nerd
     { id: 'fantasy', name: 'Fantasy (Tolkien, Potter & co)', emoji: '🧙', group: 'Nerd', spice: 1 },
     { id: 'scifi', name: 'Sci-fi (Dune, Star Wars & co)', emoji: '🚀', group: 'Nerd', spice: 1 },
@@ -50,11 +53,14 @@
     { id: 'mysteries', name: 'Onopgeloste mysteries', emoji: '🔍', group: 'Donker', spice: 2 },
     { id: 'oorlog', name: 'Oorlog & spionage', emoji: '🕵️', group: 'Donker', spice: 2 },
     { id: 'kater', name: 'Kater & feestjes', emoji: '🥴', group: 'Pittig', spice: 2 },
+    { id: 'feestjes', name: 'Foute feestjes & festivals', emoji: '🎪', group: 'Pittig', spice: 2 },
+    { id: 'blunders', name: 'Schaamte & blunders', emoji: '🙈', group: 'Pittig', spice: 2 },
     // Stout
     { id: 'lichaam', name: 'Het lichaam', emoji: '🍑', group: 'Stout', spice: 3 },
     { id: 'liefde', name: 'Liefde & seks', emoji: '🌶️', group: 'Stout', spice: 3 },
     { id: 'dating', name: 'Dating-ellende', emoji: '💔', group: 'Stout', spice: 3 },
     { id: 'stoutgeschiedenis', name: 'Stoute geschiedenis', emoji: '👑', group: 'Stout', spice: 3 },
+    { id: 'dierenseks', name: 'Seks in het dierenrijk', emoji: '🦆', group: 'Stout', spice: 3 },
     ];
   GN.CAT = {};
   GN.CATEGORIES.forEach((c) => (GN.CAT[c.id] = c));

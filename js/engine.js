@@ -35,8 +35,8 @@
   // Thema-avonden: beperken de categorieën (andere rondes blijven gewoon meedoen)
   const THEMES = {
     sint: { name: 'Sinterklaas', emoji: '🎁', cats: ['sinterklaas', 'eten', 'nederland', 'kindertv', 'jaren', 'reclames'] },
-    kerst: { name: 'Kerst', emoji: '🎄', cats: ['kerst', 'film', 'muziek', 'eten', 'weetjes'] },
-    nerd: { name: 'Nerd-avond', emoji: '🧙', cats: ['fantasy', 'scifi', 'superhelden', 'games', 'film', 'wetenschap'] },
+    kerst: { name: 'Kerst', emoji: '🎄', cats: ['kerst', 'film', 'muziek', 'eten', 'weetjes', 'disney'] },
+    nerd: { name: 'Nerd-avond', emoji: '🧙', cats: ['fantasy', 'scifi', 'superhelden', 'games', 'film', 'wetenschap', 'mythologie'] },
     retro: { name: 'Jaren 80 & 90', emoji: '📼', cats: ['jaren', 'kindertv', 'reclames', 'muziek', 'games', 'film'] },
   };
   // Ganzenbord: 40 vakjes, met de klassieke speciale vakjes
