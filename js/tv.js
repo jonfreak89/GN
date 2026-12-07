@@ -441,7 +441,7 @@
     overlay.classList.toggle('hidden', !v.paused);
     if (v.paused) {
       const rec = restored ? `Het spel is hersteld. Telefoons verbinden vanzelf opnieuw (code <b>${code}</b>). ` : '';
-      const html = `<div class="box"><div class="big">⏸️</div><h2>${restored ? 'Spel hersteld' : 'Pauze'}</h2><p>${rec}De spelleider 👑 hervat vanaf zijn telefoon.</p></div>`;
+      const html = `<div class="box"><div class="big">⏸️</div><h2>${restored ? 'Spel hersteld' : 'Pauze'}</h2><p>${rec}De spelleider 👑 hervat vanaf zijn telefoon, of druk op OK op de afstandsbediening.</p></div>`;
       if (overlay.dataset.html !== html) { overlay.innerHTML = html; overlay.dataset.html = html; Show.hush(); }
     } else restored = false;
     applyTheme(v.theme);
@@ -562,7 +562,7 @@
     const stat = { online: '', connecting: 'verbinden…', reconnecting: 'opnieuw verbinden…', 'waiting-id': 'code vrijmaken…', taken: 'code bezet: herlaad', nolib: 'geen internet?' }[netStatus] || '';
     $('#roundinfo').innerHTML = r
       ? `<span class="chip">${r.emoji} ${esc(r.title)}</span><span>Ronde ${r.roundNo}/${r.rounds}</span>${v.qno ? `<span>· Vraag ${v.qno}/${v.qcount}</span>` : ''}`
-      : '';
+      : v && v.kind === 'lobby' && window.GN_REMOTE ? '<span class="remotehint"><span class="jonbmark">jonb<b>.</b>be</span> 📺 Afstandsbediening: druk op <kbd>OK</kbd> voor het menu</span>' : '';
     $('#net').textContent = stat;
     $('#net').className = 'net' + (stat ? ' bad' : '');
     $('#code').textContent = code;

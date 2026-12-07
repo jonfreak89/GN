@@ -12,6 +12,12 @@ Iedereen kiest op zijn telefoon een naam, poppetje en kleur.
 
 Telefoon op slot of pagina herladen? Je komt vanzelf terug op je plek, met je punten. Crasht de TV, herlaad dan gewoon: het spel staat gepauzeerd klaar en de telefoons verbinden opnieuw.
 
+## Afstandsbediening op de TV
+
+Druk op **OK** op de afstandsbediening (of Enter op een toetsenbord) voor het TV-menu: starten, pauze, volgende stap, +15 seconden, overslaan, stoppen en terug naar het menu van jonb.be. Kiezen met ▲ ▼, bevestigen met OK, sluiten met de terug-toets. Het doet hetzelfde als de knoppen van de spelleider op de telefoon.
+
+Het menu en de overgang van en naar jonb.be zitten in `js/jonb.js` (dezelfde kopie staat in Draaitafel) en `js/remote.js`.
+
 ## Voorlezen
 
 Zet *TV leest vragen voor* aan bij Extra's. De TV gebruikt de Nederlandse stem van de browser en zegt meteen een testzin. Op je telefoon zie je of de TV een Nederlandse stem heeft.

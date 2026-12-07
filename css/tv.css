@@ -68,6 +68,10 @@ body.tv { overflow: hidden; }
 .lobby .settings { display: flex; gap: 0.6em; flex-wrap: wrap; margin-top: 1.6em; }
 .lobby .settings span { background: var(--ink-3); border: 1px solid var(--line); border-radius: 99px; padding: 0.4em 1em; }
 .lobby .hint { margin-top: 1.2em; color: var(--muted); }
+#top .remotehint { font-size: 0.85em; opacity: 0.9; }
+#top .jonbmark { font-family: var(--display); font-weight: 800; letter-spacing: -0.03em; color: var(--text); border: 1px solid var(--line); border-radius: 99px; padding: 0.25em 0.8em; margin-right: 0.6em; }
+#top .jonbmark b { color: var(--pink); }
+#top .remotehint kbd { font: inherit; font-weight: 700; color: var(--text); border: 1px solid var(--line); border-radius: 0.4em; padding: 0.05em 0.45em; }
 
 /* ronde-intro */
 .intro .big { font-size: 7em; animation: float 2.4s ease-in-out infinite; }
