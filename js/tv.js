@@ -49,6 +49,10 @@
     return base + 'play.html?c=' + code + (LOCAL ? '&local=1' : '');
   };
 
+  // jonb.be: de kamer zit in de QR-code, en telefoons die de TV volgen horen dat de TV nu hier is
+  let jonbRoom = '';
+  if (window.JONB) try { jonbRoom = window.JONB.tv('quiz', code); } catch (e) {}
+
   // ---------- netwerk ----------
   const bind = new Map(); // connId -> playerId
   const lastSent = new Map(); // connId -> json
@@ -141,7 +145,7 @@
       if (!el.isConnected || el.dataset.done) return;
       el.dataset.done = '1';
       el.innerHTML = '';
-      new window.QRCode(el, { text: joinUrl(), width: 512, height: 512, colorDark: '#0d0b1f', colorLight: '#fff8ec', correctLevel: window.QRCode.CorrectLevel.M });
+      new window.QRCode(el, { text: joinUrl() + (jonbRoom ? '&j=' + jonbRoom : ''), width: 512, height: 512, colorDark: '#0d0b1f', colorLight: '#fff8ec', correctLevel: window.QRCode.CorrectLevel.M });
     }).catch(() => { el.innerHTML = '<div style="text-align:center;color:#0d0b1f"><div style="font-size:3.4em">📱</div><div style="font-size:.95em;font-weight:700;padding:0 .6em">QR-code laden lukt niet.<br>Typ het adres hieronder in op je telefoon.</div></div>'; });
   }
 

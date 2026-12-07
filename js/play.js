@@ -16,9 +16,24 @@
   let token = store.get(tokKey, null);
   if (!token) { token = Math.random().toString(36).slice(2) + Date.now().toString(36); store.set(tokKey, token); }
   let profile = store.get(LOCAL ? tokKey + '.profile' : 'gn.profile', null);
-  const saveProfile = () => store.set(LOCAL ? tokKey + '.profile' : 'gn.profile', profile);
+  // jonb.be: één profiel voor alle spellen (in de lokale testmodus heeft elk tabblad zijn eigen speler)
+  const J = !LOCAL && window.JONB ? window.JONB : null;
+  if (J) try {
+    const jp = J.profile();
+    if (jp) {
+      profile = { name: jp.name.slice(0, 16), avatar: jp.avatar || (profile && profile.avatar) || undefined, color: GN.COLORS.includes(jp.color) ? jp.color : (profile && profile.color) || undefined };
+      store.set('gn.profile', profile);
+    } else if (profile && profile.name) J.profile(profile);
+  } catch (e) {}
+  const saveProfile = () => {
+    store.set(LOCAL ? tokKey + '.profile' : 'gn.profile', profile);
+    if (J) try { J.profile(profile); } catch (e) {}
+  };
 
   let code = (params.get('c') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  // jonb.be: de telefoon volgt de TV van spel naar spel
+  let follow = null;
+  if (window.JONB) try { follow = window.JONB.phone('quiz', code); } catch (e) {}
   let client = null;
   let view = null;
   let viewAt = 0;
@@ -38,6 +53,7 @@
     if (client) client.destroy();
     view = null;
     shownKey = null;
+    if (follow) follow.setCode(code);
     history.replaceState(null, '', location.pathname + '?c=' + code + (LOCAL ? '&local=1' : ''));
     client = GN.Net.createClient(code, {
       status(s) { status = s; renderBanner(); if (!view) render(); },

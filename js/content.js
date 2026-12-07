@@ -122,7 +122,8 @@
     sabotage: { name: 'Sabotage', emoji: '💣', desc: 'Iemand krijgt maar de helft van zijn punten bij deze vraag.', target: true },
     schild: { name: 'Schild', emoji: '🛡️', desc: 'Blokkeert automatisch de eerste steel- of sabotage-actie tegen jou.', passive: true },
   };
-  GN.AVATARS = ['🦊', '🐸', '🐙', '🦄', '🐻', '🐼', '🐯', '🦁', '🐷', '🐵', '🦉', '🐔', '🦖', '🐢', '🦀', '🐝', '👽', '🤖', '👻', '🎃', '🧙', '🧛', '🧟', '🥷', '🤠', '🦩', '🦦', '🐌', '🥨', '🍄'];
+  // zelfde poppetjes als in jonb.js en Draaitafel, zodat één profiel overal werkt
+  GN.AVATARS = ['🦊', '🐸', '🐼', '🦄', '🐙', '🐯', '🦖', '🐧', '🤖', '👽', '🐝', '🦉', '🐵', '🦁', '🐷', '🐢', '🤠', '🐻', '🐔', '🦀', '👻', '🎃', '🧙', '🧛', '🧟', '🥷', '🦩', '🦦', '🐌', '🥨', '🍄', '🎸', '🍕', '🌵', '🐳', '🐶', '🐱', '🐨', '🦋', '🍟', '🍩', '⚽', '🚀', '👑', '🎩', '😎'];
   GN.COLORS = ['#ff5d73', '#ffb627', '#3ddc97', '#4cc9f0', '#b388ff', '#ff8fab', '#f9f871', '#62d2a2', '#ff9a3c', '#7aa2ff', '#e36bae', '#9be564'];
   // reacties die spelers naar de TV kunnen sturen
   GN.REACTS = ['😂', '👏', '😱', '🔥', '🍅', '❤️', '💩', '🥱'];

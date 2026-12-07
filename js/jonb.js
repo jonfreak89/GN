@@ -2,6 +2,8 @@
    - TV-menu dat je met de afstandsbediening bedient (▲ ▼ kiezen, OK bevestigen, terug sluiten)
    - "Terug naar het menu" (jonb.be)
    - dezelfde overgang tussen het menu en een spel
+   - één keer scannen: telefoons volgen de TV van spel naar spel (JONB.tv / JONB.phone)
+   - één profiel (naam, poppetje, kleur) voor alle spellen (JONB.profile)
 
    Dit bestand staat als kopie in elk spel, zodat een spel ook los blijft werken.
    Het doet niets tot het spel JONB.init(...) aanroept. */
@@ -238,8 +240,230 @@
     if (!inited) { inited = true; window.addEventListener('keydown', onKey, true); }
   }
 
+
+  /* =====================================================================
+     Eén keer scannen, één profiel
+     - kamer:   de TV heeft per avond één code (4 letters). Telefoons die de QR-code van het menu
+                scannen onthouden die code en volgen de TV van spel naar spel.
+     - profiel: naam, poppetje en kleur staan één keer op de telefoon, voor alle spellen.
+     Het "waar is de TV nu"-bericht loopt via dezelfde gratis openbare berichtenservers die de
+     spellen als reserveweg gebruiken. Er staat alleen in welk spel en welke spelcode.
+     ===================================================================== */
+  var RELAYS = ['wss://mqtt.eclipseprojects.io/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+  var TOPIC = 'jonb-be-v1/';
+  var DAY = 24 * 3600e3;
+  var ROOM_RE = /^[A-Z]{4}$/, CODE_RE = /^[A-Z0-9]{4}$/;
+  /* alleen naar deze vaste plekken op de eigen site, nooit naar een adres uit een bericht */
+  var DEST = {
+    menu: function () { return '/join/'; },
+    music: function (c) { return '/hitster/?r=' + c; },
+    quiz: function (c) { return '/GN/play.html?c=' + c; }
+  };
+  var AVATARS = ['🦊', '🐸', '🐼', '🦄', '🐙', '🐯', '🦖', '🐧', '🤖', '👽', '🐝', '🦉', '🐵', '🦁', '🐷', '🐢', '🤠', '🐻', '🐔', '🦀', '👻', '🎃', '🧙', '🧛', '🧟', '🥷', '🦩', '🦦', '🐌', '🥨', '🍄', '🎸', '🍕', '🌵', '🐳', '🐶', '🐱', '🐨', '🦋', '🍟', '🍩', '⚽', '🚀', '👑', '🎩', '😎'];
+  var COLORS = ['#ff5d73', '#ffb627', '#3ddc97', '#4cc9f0', '#b388ff', '#ff8fab', '#f9f871', '#62d2a2', '#ff9a3c', '#7aa2ff', '#e36bae', '#9be564'];
+
+  function ls(k, v) {
+    try {
+      if (v === undefined) { var x = localStorage.getItem(k); return x ? JSON.parse(x) : null; }
+      if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v));
+    } catch (e) {}
+    return null;
+  }
+  function room(make) {
+    var o = ls('jonb_room');
+    if (o && ROOM_RE.test(o.r || '') && Date.now() - o.ts < DAY / 2) return o.r;
+    if (!make) return '';
+    var A = 'BCDFGHJKLMNPQRSTVWXZ', r = '';
+    for (var i = 0; i < 4; i++) r += A[Math.floor(Math.random() * A.length)];
+    ls('jonb_room', { r: r, ts: Date.now() });
+    return r;
+  }
+  function setRoom(r) {
+    r = String(r || '').toUpperCase();
+    if (!ROOM_RE.test(r)) return '';
+    ls('jonb_room', { r: r, ts: Date.now() });
+    return r;
+  }
+  function profile(p) {
+    if (p === undefined) {
+      var o = ls('jonb_profile');
+      return o && typeof o.name === 'string' && o.name.trim() ? o : null;
+    }
+    var cur = ls('jonb_profile') || {};
+    var n = { name: String(p.name != null ? p.name : cur.name || '').trim().slice(0, 14), avatar: p.avatar || cur.avatar || '', color: p.color || cur.color || '', ts: Date.now() };
+    if (!n.name) return null;
+    ls('jonb_profile', n);
+    return n;
+  }
+
+  /* piepkleine MQTT 3.1.1-client over WebSocket (QoS 0), dezelfde als in de spellen */
+  function Mq(url, h) {
+    var te = new TextEncoder(), td = new TextDecoder();
+    var ws = null, buf = new Uint8Array(0), ready = false, dead = false, pingT = null, pid = 1;
+    function str(x) { var b = te.encode(x); var o = new Uint8Array(b.length + 2); o[0] = b.length >> 8; o[1] = b.length & 255; o.set(b, 2); return o; }
+    function pkt(head, parts) {
+      var n = 0; parts.forEach(function (q) { n += q.length; });
+      var len = [], x = n;
+      do { var d = x % 128; x = Math.floor(x / 128); if (x > 0) d |= 128; len.push(d); } while (x > 0);
+      var o = new Uint8Array(1 + len.length + n); o[0] = head; o.set(len, 1);
+      var i = 1 + len.length; parts.forEach(function (q) { o.set(q, i); i += q.length; });
+      return o;
+    }
+    function raw(q) { try { if (ws && ws.readyState === 1) ws.send(q); } catch (e) {} }
+    function kill() {
+      if (dead) return;
+      dead = true; ready = false; clearInterval(pingT); clearTimeout(to);
+      try { if (ws) ws.close(); } catch (e) {}
+      try { if (h.close) h.close(); } catch (e) {}
+    }
+    var to = setTimeout(function () { if (!ready) kill(); }, 7000);
+    var api = {
+      sub: function (t) { raw(pkt(0x82, [new Uint8Array([0, (pid++ % 250) + 1]), str(t), new Uint8Array([0])])); },
+      pub: function (t, x, retain) { raw(pkt(retain ? 0x31 : 0x30, [str(t), te.encode(x)])); },
+      close: kill, isReady: function () { return ready; }
+    };
+    try { ws = new WebSocket(url, 'mqtt'); } catch (e) { setTimeout(kill, 0); return api; }
+    ws.binaryType = 'arraybuffer';
+    ws.onopen = function () { raw(pkt(0x10, [str('MQTT'), new Uint8Array([4, 2, 0, 30]), str('jb' + Math.random().toString(36).slice(2, 12))])); };
+    ws.onmessage = function (e) {
+      if (dead || typeof e.data === 'string') return;
+      var d = new Uint8Array(e.data), nb = new Uint8Array(buf.length + d.length); nb.set(buf); nb.set(d, buf.length); buf = nb;
+      for (;;) {
+        if (buf.length < 2) return;
+        var mul = 1, len = 0, i = 1, b;
+        do { if (i >= buf.length) return; if (i > 4) { kill(); return; } b = buf[i++]; len += (b & 127) * mul; mul *= 128; } while (b & 128);
+        if (buf.length < i + len) return;
+        var type = buf[0] >> 4, flags = buf[0] & 15, body = buf.slice(i, i + len);
+        buf = buf.slice(i + len);
+        if (type === 2) {
+          if (body[1] === 0) { ready = true; pingT = setInterval(function () { raw(new Uint8Array([0xC0, 0])); }, 20000); try { if (h.open) h.open(); } catch (x) {} }
+          else { kill(); return; }
+        } else if (type === 3) {
+          var tl = (body[0] << 8) | body[1];
+          var topic = td.decode(body.subarray(2, 2 + tl));
+          var o = 2 + tl; if (flags & 6) o += 2;
+          try { if (h.msg) h.msg(topic, td.decode(body.subarray(o))); } catch (x) {}
+        }
+      }
+    };
+    ws.onclose = kill;
+    ws.onerror = kill;
+    return api;
+  }
+
+  /* één kanaal per kamer, op alle servers tegelijk. keep: berichten die bij elke (her)verbinding opnieuw gaan */
+  /* once: alleen even melden en dan de verbinding weer sluiten (voor de spellen, die hebben het al druk genoeg) */
+  function bus(r, onMsg, onState, once) {
+    var base = TOPIC + r + '/', stop = false, slots = [], keep = {}, up = 0;
+    var ok = typeof WebSocket !== 'undefined' && typeof TextEncoder !== 'undefined';
+    function state() { if (onState) try { onState(up > 0); } catch (e) {} }
+    (ok ? RELAYS : []).forEach(function (url) {
+      var slot = { mq: null, live: false, tries: 0, done: false };
+      slots.push(slot);
+      function open() {
+        if (stop) return;
+        slot.mq = Mq(url, {
+          open: function () {
+            slot.live = true; up++; state();
+            if (onMsg) slot.mq.sub(base + '#');
+            for (var k in keep) slot.mq.pub(base + k, keep[k], true);
+            if (once) { slot.done = true; var m = slot.mq; setTimeout(function () { m.close(); }, 2500); }
+          },
+          msg: function (t, x) { if (stop || t.indexOf(base) !== 0) return; var m; try { m = JSON.parse(x); } catch (e) { return; } if (onMsg) onMsg(t.slice(base.length), m); },
+          close: function () { if (slot.live) { slot.live = false; up--; state(); } if (!stop && !slot.done && !(once && ++slot.tries > 3)) setTimeout(open, 4000 + Math.random() * 4000); }
+        });
+      }
+      open();
+    });
+    return {
+      pub: function (sub, obj, retain) {
+        var x = JSON.stringify(obj);
+        if (retain) keep[sub] = x;
+        slots.forEach(function (s) { if (s.mq && s.mq.isReady()) s.mq.pub(base + sub, x, !!retain); });
+      },
+      close: function () { stop = true; slots.forEach(function (s) { try { if (s.mq) s.mq.close(); } catch (e) {} }); }
+    };
+  }
+
+  /* TV: laat de telefoons weten waar de TV nu is. g: 'menu' | 'music' | 'quiz', code: de spelcode.
+     o.here(lijst): wie er op het wachtscherm staat (voor het menu). Geeft de kamercode terug. */
+  var tvBus = null;
+  function tv(g, code, o) {
+    o = o || {};
+    var r = room(true);
+    ls('jonb_room', { r: r, ts: Date.now() });
+    var seen = {};
+    function list() {
+      var now = Date.now(), out = [];
+      for (var k in seen) { if (now - seen[k].at > 12000) delete seen[k]; else out.push(seen[k]); }
+      out.sort(function (a, b) { return a.first - b.first; });
+      try { o.here(out); } catch (e) {}
+    }
+    if (tvBus) tvBus.close();
+    tvBus = bus(r, o.here ? function (sub, m) {
+      if (sub !== 'here' || !m || !m.id) return;
+      var id = String(m.id).slice(0, 24), old = seen[id];
+      if (m.bye) { delete seen[id]; return list(); }
+      seen[id] = { id: id, name: String(m.n || '').slice(0, 14), avatar: String(m.a || '').slice(0, 8), color: COLORS.indexOf(m.c) >= 0 ? m.c : '', at: Date.now(), first: old ? old.first : Date.now() };
+      list();
+    } : null, null, !o.here);
+    if (o.here) setInterval(list, 3000);
+    tvBus.pub('tv', { g: g, c: String(code || ''), t: Date.now() }, true);
+    return r;
+  }
+
+  /* Telefoon: volg de TV. g: waar deze pagina bij hoort, code: de spelcode van deze pagina.
+     Volgen staat aan als je via de QR-code van het menu (of een QR met de kamer erin) binnenkwam. */
+  function phone(g, code, o) {
+    o = o || {};
+    var j = '';
+    try { j = (new URLSearchParams(location.search).get('j') || '').toUpperCase(); } catch (e) {}
+    if (ROOM_RE.test(j)) { setRoom(j); ss('jonb_f', '1'); }
+    if (g === 'menu') ss('jonb_f', '1');
+    var r = room();
+    if (!r || ss('jonb_f') !== '1') return null;
+    setRoom(r);
+    var cur = String(code || ''), last = 0, gone = false, hb = null;
+    var b = bus(r, function (sub, m) {
+      if (sub !== 'tv' || !m || gone) return;
+      var t = +m.t || 0;
+      if (!(t > last)) return;
+      last = t;
+      if (Date.now() - t > DAY || !DEST[m.g]) return;
+      var c = String(m.c || '');
+      if (m.g !== 'menu' && !CODE_RE.test(c)) return;
+      if (o.now) try { o.now(m.g); } catch (e) {}
+      if (m.g === g && (g === 'menu' || c === cur)) return;
+      gone = true;
+      clearInterval(hb);
+      ss('jonb_auto', '1');
+      ss('jonb_go', m.g === 'menu' ? 'home' : m.g);
+      var d = curtain(LOOK[m.g === 'menu' ? 'home' : m.g], 'down');
+      requestAnimationFrame(function () { requestAnimationFrame(function () { d.classList.add('in'); }); });
+      setTimeout(function () { location.href = DEST[m.g](c); }, 480);
+    }, o.state);
+    return {
+      room: r,
+      setCode: function (c) { cur = String(c || ''); },
+      /* wachtscherm: laat het menu op de TV zien dat je er bent */
+      hello: function () {
+        var id = ls('jonb_pid');
+        if (!id) { id = 'j' + Math.random().toString(36).slice(2, 10); ls('jonb_pid', id); }
+        function beat() { var p = profile(); if (p && !gone) b.pub('here', { id: id, n: p.name, a: p.avatar, c: p.color }); }
+        clearInterval(hb);
+        hb = setInterval(beat, 4000);
+        setTimeout(beat, 300); setTimeout(beat, 1500);
+        window.addEventListener('pagehide', function () { b.pub('here', { id: id, bye: 1 }); });
+      },
+      close: function () { gone = true; clearInterval(hb); b.close(); }
+    };
+  }
+  /* kwam deze telefoon net via "volg de TV" binnen? Dan meteen meedoen zonder nog iets te tikken. */
+  function auto() { var a = ss('jonb_auto') === '1'; ss('jonb_auto', null); return a; }
+
   window.JONB = {
     init: init, arrive: arrive, leave: leave, menu: menu, close: close, confirmHome: confirmHome,
-    homeItem: homeItem, chip: chip, isOpen: function () { return !!open; }, LOOK: LOOK
+    homeItem: homeItem, chip: chip, isOpen: function () { return !!open; }, LOOK: LOOK,
+    room: room, setRoom: setRoom, profile: profile, tv: tv, phone: phone, auto: auto, AVATARS: AVATARS, COLORS: COLORS
   };
 })();
