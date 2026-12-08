@@ -38,6 +38,8 @@
   let view = null;
   let viewAt = 0;
   let shownKey = null;
+  // de telefoon voelt levend: knoppen veren, tikjes, trillen, confetti (JONB.feel in jonb.js)
+  const F = window.JONB && window.JONB.feel ? window.JONB.feel.on() : null;
   let shownJson = null;
   let status = 'idle';
   let ui = {}; // tijdelijke invoer per scherm
@@ -113,10 +115,22 @@
     const json = JSON.stringify(Object.assign({}, v, { remaining: 0, deadline: 0 }));
     const live = v.screen === 'lobby' || v.screen === 'host' || v.screen === 'end';
     if (v.key !== shownKey || redrawing || (live && json !== shownJson)) {
-      if (v.key !== shownKey) {
+      const fresh = v.key !== shownKey;
+      // een echt nieuw scherm (andere vraag of ronde), niet alleen een tussenstand binnen dezelfde vraag
+      const base = (k) => String(k).split(':').slice(0, 2).join(':');
+      const moved = fresh && base(v.key) !== base(shownKey);
+      const sent = fresh && !moved && !!v.answered && /:a(:gm)?$/.test(v.key) && /:n(:gm)?$/.test(String(shownKey));
+      if (fresh) {
         ui = {};
-        // jouw beurt: even trillen
-        if (!v.answered && !['wait', 'result', 'lobby', 'end', 'host', 'kicked'].includes(v.screen)) { try { navigator.vibrate && navigator.vibrate(v.screen === 'spin' ? [80, 60, 80] : 50); } catch (e) {} }
+        const mine = moved && !v.answered && !['wait', 'result', 'lobby', 'end', 'host', 'kicked'].includes(v.screen);
+        if (F) {
+          // elk nieuw moment laat zich voelen: jouw beurt, antwoord binnen, goed of fout, de uitslag
+          if (shownKey === null) { /* net binnen: stil */ }
+          else if (moved && v.screen === 'result') (v.delta > 0 ? F.ok('') : v.delta < 0 ? F.bad('') : F.pick(''));
+          else if (moved && v.screen === 'end') (v.rank === 1 || v.teamRank === 1 ? F.win('') : F.hello(''));
+          else if (mine) (v.screen === 'spin' ? F.turn('') : F.pick(''));
+          else if (sent) F.pick('');
+        } else if (mine) { try { navigator.vibrate && navigator.vibrate(v.screen === 'spin' ? [80, 60, 80] : 50); } catch (e) {} }
       }
       shownKey = v.key;
       shownJson = json;
@@ -126,6 +140,7 @@
       wire(v);
       wireRoom();
       wireReacts();
+      if ((moved || sent) && F) F.enter(screen);
       if (focusId && $('#' + focusId)) $('#' + focusId).focus();
     }
     renderSheet();
