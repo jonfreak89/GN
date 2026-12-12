@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#1a0f0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Op café · Game Night</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍻</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+  :root{
+    --bg:#1a0f0a;--bg2:#2a1810;--card:#33201a;--line:rgba(255,236,214,.13);--text:#fff4e6;--muted:#d9c3ad;
+    --amber:#ffb627;--orange:#ff7a3d;--pink:#ff4f8b;--mint:#3ddc97;--sky:#4cc9f0;--violet:#9b7bff;--bad:#ff5d5d;
+    --display:'Bricolage Grotesque','Rubik',system-ui,sans-serif;--body:'Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --c:var(--amber);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{background:var(--bg);background-image:radial-gradient(80% 50% at 50% -10%,rgba(255,150,60,.28),transparent 70%),radial-gradient(60% 40% at 100% 110%,rgba(255,79,139,.16),transparent 70%);background-attachment:fixed;
+    color:var(--text);font-family:var(--body);font-size:17px;line-height:1.35;overscroll-behavior:none}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  .hidden{display:none!important}
+  .wrap{max-width:560px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom))}
+
+  /* ---------- start ---------- */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .home{color:var(--muted);text-decoration:none;font-weight:500;font-size:15px;padding:6px 0}
+  .home b{color:var(--pink)}
+  .pill{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:99px;padding:7px 12px;font-size:14px;color:var(--muted)}
+  h1{font-family:var(--display);font-weight:800;font-size:44px;letter-spacing:-.03em;line-height:1;margin:18px 0 6px}
+  h1 span{display:inline-block;animation:sway 3s ease-in-out infinite;transform-origin:50% 90%}
+  @keyframes sway{50%{transform:rotate(-8deg)}}
+  .lead{color:var(--muted);margin:0 0 18px}
+  h2{font-family:var(--display);font-size:20px;margin:22px 0 10px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  h2 small{font-family:var(--body);font-weight:400;font-size:13px;color:var(--muted)}
+  .add{display:flex;gap:8px}
+  .add input{flex:1;min-width:0;font:inherit;font-size:17px;color:var(--text);background:rgba(255,255,255,.07);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;outline:none}
+  .add input:focus{border-color:var(--amber)}
+  .add button{background:var(--amber);color:#2a1406;font-weight:700;border-radius:14px;padding:0 18px;font-size:22px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;min-height:10px}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 6px 6px 10px;font-weight:500}
+  .chip i{font-style:normal}
+  .chip button{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.08);font-size:13px;color:var(--muted)}
+  .note{font-size:13px;color:var(--muted);margin:8px 2px 0}
+  .lvls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .lvl{background:var(--card);border:2px solid transparent;border-radius:16px;padding:12px 6px;text-align:center}
+  .lvl b{display:block;font-size:26px;line-height:1.1}
+  .lvl span{font-weight:700}
+  .lvl small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .lvl.on{border-color:var(--amber);background:#43291c}
+  .lvl.hot.on{border-color:var(--pink);background:#4a1f2c}
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .mode{position:relative;text-align:left;background:var(--card);border:2px solid transparent;border-radius:16px;padding:12px;min-height:92px;display:flex;flex-direction:column;gap:3px;transition:background .2s,border-color .2s,opacity .2s}
+  .mode .e{font-size:26px;line-height:1}
+  .mode b{font-family:var(--display);font-size:16px;line-height:1.15}
+  .mode small{color:var(--muted);font-size:12.5px;line-height:1.25}
+  .mode::after{content:"";position:absolute;right:10px;top:10px;width:22px;height:22px;border-radius:50%;border:2px solid var(--line)}
+  .mode.on{border-color:var(--mc);background:color-mix(in srgb,var(--mc) 16%,var(--card))}
+  .mode.on::after{content:"✓";border-color:var(--mc);background:var(--mc);color:#1a0f0a;font-weight:800;font-size:13px;display:grid;place-items:center}
+  .mode.lock{opacity:.45}
+  .mode.lock::after{content:"🔒";border:0;font-size:14px}
+  .go{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));margin-top:22px;width:100%;padding:18px;border-radius:20px;font-family:var(--display);font-weight:800;font-size:22px;
+    background:linear-gradient(135deg,var(--amber),var(--orange));color:#2a1406;box-shadow:0 10px 30px -8px rgba(255,122,61,.7)}
+  .go:disabled{filter:grayscale(1);opacity:.5}
+  .feelbtn{margin-top:14px;width:100%;padding:10px;border-radius:12px;color:var(--muted);font-size:14px;background:rgba(255,255,255,.04)}
+
+  /* ---------- spel ---------- */
+  #game{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+  .gbar{display:flex;align-items:center;gap:8px}
+  .gbar .x{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.08);font-size:18px;flex:none}
+  .turn{flex:1;min-width:0;display:flex;align-items:center;gap:8px;justify-content:center;font-family:var(--display);font-weight:800;font-size:20px;white-space:nowrap;overflow:hidden}
+  .turn .av{font-size:28px;display:inline-block}
+  .turn.pop .av{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{0%{transform:scale(.3) rotate(-20deg)}100%{transform:none}}
+  .gbar .n{width:42px;text-align:right;color:var(--muted);font-size:13px;flex:none}
+  .scores{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+  .scores::-webkit-scrollbar{display:none}
+  .sc{flex:none;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:13px;color:var(--muted)}
+  .sc.me{border-color:var(--c);color:var(--text)}
+  .sc b{color:var(--text)}
+
+  .qcard{position:relative;flex:1;margin:14px 0;border-radius:26px;padding:22px 20px 20px;display:flex;flex-direction:column;
+    background:linear-gradient(160deg,color-mix(in srgb,var(--c) 30%,var(--bg2)),var(--bg2) 70%);border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);
+    box-shadow:0 20px 50px -20px color-mix(in srgb,var(--c) 60%,transparent);touch-action:pan-y}
+  .qcard.in{animation:cardin .42s cubic-bezier(.2,1.1,.3,1)}
+  @keyframes cardin{0%{transform:translateX(60px) rotate(4deg);opacity:0}100%{transform:none;opacity:1}}
+  .qcard.out{transition:transform .22s ease-in,opacity .22s;transform:translateX(-80px) rotate(-5deg);opacity:0}
+  .badge{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--c) 26%,transparent);color:var(--text);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700;letter-spacing:.02em}
+  .who{margin:16px 0 4px;color:var(--c);font-weight:700;font-size:15px}
+  .q{font-family:var(--display);font-weight:800;font-size:clamp(25px,7.2vw,34px);line-height:1.12;letter-spacing:-.015em;margin:6px 0 0;overflow-wrap:anywhere}
+  .how{color:var(--muted);font-size:14.5px;margin-top:12px}
+  .area{margin-top:auto;padding-top:18px;display:flex;flex-direction:column;gap:9px}
+  .opt{text-align:left;background:rgba(255,255,255,.08);border:1.5px solid var(--line);border-radius:15px;padding:13px 15px;font-size:17px;font-weight:500;transition:background .2s,border-color .2s,opacity .2s}
+  .opt.right{background:rgba(61,220,151,.22);border-color:var(--mint)}
+  .opt.wrong{background:rgba(255,93,93,.2);border-color:var(--bad)}
+  .opt.dim{opacity:.45}
+  .tf{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .tf .opt{text-align:center;font-weight:700}
+  .fact{font-size:14.5px;color:var(--muted);background:rgba(0,0,0,.22);border-radius:12px;padding:10px 12px}
+  .big{font-family:var(--display);font-weight:800;font-size:42px;text-align:center;color:var(--c);line-height:1.05}
+  .act{background:var(--c);color:#1a0f0a;font-weight:700;border-radius:15px;padding:14px;font-size:17px}
+  .ghost{background:rgba(255,255,255,.08);border-radius:15px;padding:12px;font-size:15px;color:var(--muted)}
+  .vs{display:grid;gap:8px;margin-top:18px}
+  .side{border-radius:18px;padding:18px 16px;font-family:var(--display);font-weight:800;font-size:clamp(20px,5.8vw,26px);line-height:1.15;text-align:center;background:rgba(255,255,255,.08);border:1.5px solid var(--line)}
+  .side.a{background:color-mix(in srgb,var(--sky) 22%,transparent);border-color:color-mix(in srgb,var(--sky) 55%,transparent)}
+  .side.b{background:color-mix(in srgb,var(--pink) 22%,transparent);border-color:color-mix(in srgb,var(--pink) 55%,transparent)}
+  .or{text-align:center;font-weight:800;color:var(--muted);font-size:14px;letter-spacing:.2em}
+  .count{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(26,15,10,.86);font-family:var(--display);font-weight:800;font-size:38vw;color:var(--c);pointer-events:none}
+  .count span{animation:boom .7s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes boom{0%{transform:scale(2.4);opacity:0}60%{opacity:1}100%{transform:scale(1)}}
+  .pick{display:flex;flex-wrap:wrap;gap:7px}
+  .pick .opt{padding:9px 12px;font-size:15px}
+
+  .nav{display:grid;grid-template-columns:1fr 2fr;gap:9px;padding-bottom:4px}
+  .nav button{border-radius:18px;padding:16px 10px;font-weight:700;font-size:17px}
+  .skip{background:rgba(255,255,255,.08);color:var(--muted)}
+  .next{background:linear-gradient(135deg,var(--amber),var(--orange));color:#2a1406;font-family:var(--display);font-weight:800!important;font-size:20px!important}
+  .swipe{text-align:center;color:var(--muted);font-size:12px;margin:2px 0 0;opacity:.7}
+
+  .sheet{position:fixed;inset:0;z-index:40;background:rgba(10,5,3,.72);display:flex;align-items:flex-end;justify-content:center}
+  .sheet .box{width:100%;max-width:560px;background:var(--bg2);border-radius:26px 26px 0 0;padding:22px 18px max(20px,env(safe-area-inset-bottom));animation:up .3s cubic-bezier(.2,1,.3,1)}
+  @keyframes up{from{transform:translateY(100%)}}
+  .sheet h3{font-family:var(--display);font-size:24px;margin:0 0 12px}
+  .rank{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);font-size:17px}
+  .rank b{margin-left:auto;font-family:var(--display);font-size:20px}
+  .rank .m{width:26px;text-align:center}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+  .row2 button{padding:15px;border-radius:16px;font-weight:700}
+  .wait{display:inline-block;width:16px;height:16px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:6px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  /* meldingen onderaan, zodat je altijd ziet wie aan de beurt is */
+  body .jb-toast{top:auto;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,260%)}
+  body .jb-toast.in{transform:translate(-50%,0)}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script src="js/jonb.js"></script>
+
+<!-- ======== start ======== -->
+<div id="setup" class="wrap">
+  <div class="top">
+    <a class="home" href="/">← jonb<b>.</b>be</a>
+    <span class="pill">📱 één gsm, de hele tafel</span>
+  </div>
+  <h1><span>🍻</span> Op café</h1>
+  <p class="lead">Geef de gsm rond. Lees de vraag voor, praat, lach, en tik op <b>Volgende</b>.</p>
+
+  <h2>Wie speelt er mee? <small>mag ook zonder namen</small></h2>
+  <form class="add" id="addf" autocomplete="off">
+    <input id="name" maxlength="16" placeholder="Naam…" enterkeyhint="done">
+    <button type="submit" aria-label="Toevoegen">+</button>
+  </form>
+  <div class="chips" id="players"></div>
+  <p class="note" id="pnote"></p>
+
+  <h2>Hoe gewaagd?</h2>
+  <div class="lvls" id="lvls"></div>
+  <p class="note hidden" id="adult">🌶️ Stout is alleen voor volwassenen. Iedereen mag altijd passen.</p>
+
+  <h2>Wat spelen we? <small id="mcount"></small></h2>
+  <div class="modes" id="modes"></div>
+
+  <button class="go" id="start">Start ▶</button>
+  <button class="feelbtn" id="feel"></button>
+</div>
+
+<!-- ======== spel ======== -->
+<div id="game" class="wrap hidden">
+  <div class="gbar">
+    <button class="x" id="stop" aria-label="Stoppen">✕</button>
+    <div class="turn" id="turn"></div>
+    <div class="n" id="num"></div>
+  </div>
+  <div class="scores" id="scores"></div>
+  <div class="qcard" id="card"></div>
+  <div class="nav">
+    <button class="skip" id="skip">⏭ Andere</button>
+    <button class="next" id="next">Volgende ▶</button>
+  </div>
+  <p class="swipe">tip: veeg de kaart naar links</p>
+</div>
+
+<div id="sheet" class="sheet hidden"></div>
+
+<script src="js/content.js"></script>
+<script src="data/cafe.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const esc = (x) => String(x == null ? '' : x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} return null; };
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const rnd = (a) => a[Math.floor(Math.random() * a.length)];
+  const FE = (window.JONB && JONB.feel) ? JONB.feel.on() : { ok() {}, bad() {}, pick() {}, turn() {}, win() {}, hello() {}, enter() {}, toast() {}, burst() {}, enabled() { return false; }, set() { return false; } };
+  const AV = (GN.AVATARS || ['🦊', '🐸', '🐼', '🦄', '🐙', '🐯', '🦖', '🐧']).slice(0, 24);
+
+  /* ---------- de soorten vragen ---------- */
+  const MODES = [
+    { id: 'quiz', e: '🧠', name: 'Quiz', desc: 'Weetjes uit Game Night. Wie juist heeft, scoort.', c: '#9b7bff' },
+    { id: 'wie', e: '👉', name: 'Wie van ons…?', desc: 'Op drie wijst iedereen naar iemand.', c: '#ffb627' },
+    { id: 'praat', e: '💬', name: 'Leer elkaar kennen', desc: 'Jij vertelt, de rest vraagt door.', c: '#4cc9f0' },
+    { id: 'liever', e: '⚖️', name: 'Liever dit of dat', desc: 'Kies een kant en verdedig je keuze.', c: '#3ddc97' },
+    { id: 'nooit', e: '✋', name: 'Ik heb nog nooit…', desc: 'Wie het wél deed, neemt een slok.', c: '#ff7a3d' },
+    { id: 'ken', e: '🎯', name: 'Hoe goed ken je…?', desc: 'Raad wat de speler aan de beurt kiest.', c: '#ff8fab', need: 2 },
+    { id: 'diep', e: '🌙', name: 'Diep', desc: 'Vragen voor als het later wordt.', c: '#7aa2ff' },
+    { id: 'heet', e: '🔥', name: 'Intiem 18+', desc: 'Flirten, liefde en meer. Alleen bij Stout.', c: '#ff4f8b', spice: 3 },
+  ];
+  const MODE = {}; MODES.forEach((m) => (MODE[m.id] = m));
+  const LVL = [null, { e: '😇', n: 'Braaf', d: 'voor iedereen' }, { e: '😈', n: 'Pittig', d: '+ gênant' }, { e: '🌶️', n: 'Stout', d: '18+' }];
+
+  /* ---------- instellingen (onthouden) ---------- */
+  const cfg = Object.assign({ players: [], lvl: 1, modes: ['quiz', 'wie', 'praat', 'liever', 'nooit'] }, store('cafe_cfg') || {});
+  const save = () => store('cafe_cfg', cfg);
+
+  /* ---------- Game Night-vragen laden (op de achtergrond) ---------- */
+  const DATA = ['kennis1', 'kennis2', 'grappig', 'donker', 'stout', 'persoonlijk', 'extra-kennis', 'extra-grappig', 'extra-donker', 'extra-stout', 'extra-persoonlijk', 'games-muziek', 'nostalgie', 'donker2', 'waarofnep', 'wiezei', 'extra3', 'nerd', 'retro2', 'top5', 'verhalen', 'nieuw1', 'nieuw2', 'nieuw3', 'extra4a', 'extra4b', 'extra4c', 'seizoen', 'samen', 'lachen', 'duel', 'kaarten', 'kaarten2', 'kaarten3', 'lingo', 'puzzels', 'teken', 'generators', 'hogerlager', 'meer1', 'meer2', 'meer3', 'meer4', 'meer5', 'meer6', 'meer8', 'meer7', 'categorie2', 'meer9', 'meer10', 'anime', 'film2', 'nerd2', 'nerd3', 'games2', 'games3', 'media3', 'games4'];   // zelfde lijst als tv.html
+  let loaded = 0, ready = false, onReady = null;
+  /* bestanden die iets anders dan vragen nodig hebben, krijgen een leeg bakje zodat ze niet struikelen */
+  ['WAARSCH', 'LIEVER', 'KUDDE', 'EMOJI', 'GOLF', 'WOORDEN', 'TEKEN', 'TOP', 'ECHT', 'INVUL', 'KETTING', 'PUZZELS', 'LINGO', 'WIT', 'ZWART', 'DUEL', 'HL_SETS'].forEach((k) => { if (!GN[k]) GN[k] = []; });
+  GN.DATA = GN.DATA || {};
+  DATA.forEach((f) => {
+    const s = document.createElement('script');
+    s.src = 'data/' + f + '.js'; s.async = false;
+    s.onload = s.onerror = () => { if (++loaded === DATA.length) { ready = true; if (onReady) onReady(); } };
+    document.head.appendChild(s);
+  });
+  setTimeout(() => { if (!ready) { ready = true; if (onReady) onReady(); } }, 12000);
+
+  /* ---------- vragenbak per soort ---------- */
+  const seen = new Set(store('cafe_seen') || []);
+  const mark = (id) => { seen.add(id); const a = [...seen]; store('cafe_seen', a.slice(-4000)); };
+  function pool(id) {
+    const L = cfg.lvl, P = GN.PROMPTS || [], ok = (s) => (s || 1) <= L;
+    switch (id) {
+      case 'quiz': return GN.QUESTIONS.filter((q) => ['mc', 'tf', 'num', 'bluff'].includes(q.type) && GN.qSpice(q) <= L).map((q) => ({ k: 'quiz', id: q.id, q }));
+      case 'wie': return GN.WAARSCH.filter((x) => ok(x.spice)).map((x) => ({ k: 'wie', id: 'ws:' + GN.hash(x.q), text: x.q }))
+        .concat(P.filter((p) => (p.type === 'wie' || p.type === 'poll') && ok(p.spice)).map((p) => ({ k: p.type === 'poll' ? 'poll' : 'wie', id: p.id, text: p.q })));
+      case 'praat': return P.filter((p) => (p.type === 'praat' || p.type === 'wz') && ok(p.spice)).map((p) => ({ k: p.type, id: p.id, text: p.q, bot: p.bot }));
+      case 'liever': return GN.LIEVER.filter((x) => ok(x.spice)).map((x) => ({ k: 'liever', id: 'lv:' + GN.hash(x.a + '|' + x.b), a: x.a, b: x.b }))
+        .concat(P.filter((p) => p.type === 'liever' && ok(p.spice)).map((p) => ({ k: 'liever', id: p.id, a: p.a, b: p.b })));
+      case 'nooit': return P.filter((p) => p.type === 'nooit' && ok(p.spice)).map((p) => ({ k: 'nooit', id: p.id, text: p.q }));
+      case 'ken': return P.filter((p) => p.type === 'ken' && ok(p.spice)).map((p) => ({ k: 'ken', id: p.id, text: p.q, options: p.options }));
+      case 'diep': return P.filter((p) => p.type === 'diep' && ok(p.spice)).map((p) => ({ k: 'diep', id: p.id, text: p.q }));
+      case 'heet': return L >= 3 ? P.filter((p) => p.type === 'heet').map((p) => ({ k: 'heet', id: p.id, text: p.q })) : [];
+    }
+    return [];
+  }
+  function draw(mode) {
+    const all = pool(mode);
+    if (!all.length) return null;
+    let fresh = all.filter((x) => !seen.has(x.id));
+    if (!fresh.length) { all.forEach((x) => seen.delete(x.id)); fresh = all; }   // alles gezien: deze soort begint opnieuw
+    return rnd(fresh);
+  }
+
+  /* ================= START ================= */
+  function avOf(i) { return cfg.players[i] ? cfg.players[i].av : '🍺'; }
+  function drawSetup() {
+    $('#players').innerHTML = cfg.players.map((p, i) => `<span class="chip"><i>${p.av}</i>${esc(p.n)}<button data-del="${i}" aria-label="Verwijder ${esc(p.n)}">✕</button></span>`).join('');
+    const n = cfg.players.length;
+    $('#pnote').textContent = n === 0 ? 'Zonder namen geef je de gsm gewoon door. Met namen zie je wie aan de beurt is en tellen de quizpunten.' : n === 1 ? 'Nog iemand erbij? Vanaf 2 spelers kan ook "Hoe goed ken je…?".' : n + ' spelers: de beurt gaat rond.';
+    $('#lvls').innerHTML = [1, 2, 3].map((l) => `<button class="lvl${l === 3 ? ' hot' : ''}${cfg.lvl === l ? ' on' : ''}" data-lvl="${l}"><b>${LVL[l].e}</b><span>${LVL[l].n}</span><small>${LVL[l].d}</small></button>`).join('');
+    $('#adult').classList.toggle('hidden', cfg.lvl < 3);
+    $('#modes').innerHTML = MODES.map((m) => {
+      const lock = (m.spice && cfg.lvl < m.spice) || (m.need && n < m.need);
+      const on = !lock && cfg.modes.includes(m.id);
+      const why = m.spice && cfg.lvl < m.spice ? 'Kies eerst 🌶️ Stout.' : m.need && n < m.need ? 'Voeg eerst 2 namen toe.' : m.desc;
+      return `<button class="mode${on ? ' on' : ''}${lock ? ' lock' : ''}" data-mode="${m.id}" style="--mc:${m.c}"><span class="e">${m.e}</span><b>${m.name}</b><small>${why}</small></button>`;
+    }).join('');
+    const act = activeModes();
+    $('#mcount').textContent = act.length ? act.length + ' gekozen' : 'kies er minstens één';
+    $('#start').disabled = !act.length;
+    $('#feel').textContent = (FE.enabled() ? '🔔 Trillen en tikjes: aan' : '🔕 Trillen en tikjes: uit');
+  }
+  function activeModes() {
+    return cfg.modes.filter((id) => { const m = MODE[id]; return m && !(m.spice && cfg.lvl < m.spice) && !(m.need && cfg.players.length < m.need); });
+  }
+  $('#addf').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = $('#name').value.trim();
+    if (!v) return;
+    if (cfg.players.length >= 16) { FE.toast('Maximum 16 spelers'); return; }
+    const used = cfg.players.map((p) => p.av);
+    const av = rnd(AV.filter((a) => !used.includes(a))) || rnd(AV);
+    cfg.players.push({ n: v, av });
+    $('#name').value = '';
+    save(); drawSetup(); FE.pick('');
+  });
+  $('#setup').addEventListener('click', (e) => {
+    const d = e.target.closest('[data-del]'), l = e.target.closest('[data-lvl]'), m = e.target.closest('[data-mode]');
+    if (d) { cfg.players.splice(+d.dataset.del, 1); save(); drawSetup(); }
+    else if (l) { cfg.lvl = +l.dataset.lvl; if (cfg.lvl === 3 && !cfg.modes.includes('heet')) cfg.modes.push('heet'); save(); drawSetup(); FE.pick(''); }
+    else if (m) {
+      const id = m.dataset.mode, M = MODE[id];
+      if (M.spice && cfg.lvl < M.spice) { FE.toast('Kies eerst 🌶️ Stout'); return; }
+      if (M.need && cfg.players.length < M.need) { FE.toast('Voeg eerst 2 namen toe'); $('#name').focus(); return; }
+      const i = cfg.modes.indexOf(id);
+      if (i >= 0) cfg.modes.splice(i, 1); else cfg.modes.push(id);
+      save(); drawSetup();
+    }
+  });
+  $('#feel').addEventListener('click', () => { FE.set(!FE.enabled()); drawSetup(); });
+
+  /* ================= SPEL ================= */
+  const G = { turn: 0, n: 0, last: '', cur: null, score: {}, done: false, mode: '' };
+  $('#start').addEventListener('click', () => {
+    const go = () => {
+      $('#start').innerHTML = 'Start ▶';
+      G.turn = 0; G.n = 0; G.last = ''; G.score = {}; cfg.players.forEach((p) => (G.score[p.n] = 0));
+      $('#setup').classList.add('hidden'); $('#game').classList.remove('hidden');
+      window.scrollTo(0, 0);
+      history.pushState({ cafe: 1 }, '');
+      FE.hello(cfg.players.length ? 'Proost! 🍻' : 'Proost! Geef de gsm rond 🍻');
+      deal(true);
+    };
+    if (ready) go(); else { $('#start').innerHTML = '<span class="wait"></span>Vragen laden…'; onReady = go; }
+  });
+  const player = () => cfg.players.length ? cfg.players[G.turn % cfg.players.length] : null;
+
+  function pickMode() {
+    const act = activeModes();
+    let opts = act.filter((m) => m !== G.last);
+    if (!opts.length) opts = act;
+    for (let t = 0; t < 8; t++) { const m = rnd(opts); const it = draw(m); if (it) { G.last = m; return it; } opts = opts.filter((x) => x !== m); if (!opts.length) break; }
+    return null;
+  }
+
+  function deal(first) {
+    const it = pickMode();
+    G.cur = it; G.done = false; G.n++;
+    const card = $('#card');
+    const p = player();
+    $('#turn').innerHTML = p ? `<span class="av">${p.av}</span><span>${esc(p.n)}</span>` : '<span class="av">📱</span><span>Geef door</span>';
+    $('#turn').classList.remove('pop'); void $('#turn').offsetWidth; $('#turn').classList.add('pop');
+    $('#num').textContent = '#' + G.n;
+    drawScores();
+    if (!it) { card.innerHTML = '<p class="q">Geen vragen gevonden.</p><p class="how">Kies een ander niveau of meer soorten.</p>'; return; }
+    mark(it.id);
+    const M = MODE[it.k === 'poll' ? 'wie' : it.k === 'wz' ? 'praat' : it.k] || MODE.quiz;
+    card.style.setProperty('--c', M.c);
+    document.documentElement.style.setProperty('--c', M.c);
+    card.innerHTML = render(it, M, p);
+    card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
+    if (!first) FE.pick('');
+  }
+
+  const name = (p) => p ? esc(p.n) : 'jij';
+  function render(it, M, p) {
+    const badge = `<span class="badge">${M.e} ${M.name}${it.k === 'quiz' && GN.CAT[it.q.cat] ? ' · ' + GN.CAT[it.q.cat].emoji + ' ' + esc(GN.CAT[it.q.cat].name) : ''}</span>`;
+    switch (it.k) {
+      case 'quiz': {
+        const q = it.q;
+        const who = p ? `<p class="who">${name(p)} antwoordt</p>` : '<p class="who">Wie antwoordt het eerst?</p>';
+        let area = '';
+        if (q.type === 'mc' || q.type === 'bluff') {
+          const right = q.type === 'mc' ? q.a[0] : q.answer;
+          const opts = q.type === 'mc' ? q.a.slice(0, 4) : [q.answer].concat((q.decoys || []).slice(0, 3));
+          it.right = right;
+          area = shuffle(opts).map((o) => `<button class="opt" data-ans="${esc(o)}">${esc(o)}</button>`).join('');
+        } else if (q.type === 'tf') {
+          it.right = q.a ? 'Waar' : 'Niet waar';
+          area = `<div class="tf"><button class="opt" data-ans="Waar">👍 Waar</button><button class="opt" data-ans="Niet waar">👎 Niet waar</button></div>`;
+        } else {
+          area = `<p class="how">Iedereen gokt hardop. Wie zit het dichtst?</p><button class="act" data-do="num">Toon het antwoord</button>`;
+        }
+        return `${badge}${who}<p class="q">${esc(q.q)}</p><div class="area" id="area">${area}</div>`;
+      }
+      case 'wie':
+        return `${badge}<p class="who">${name(p)} leest voor</p><p class="q">${esc(it.text)}</p><p class="how">Op drie wijst iedereen tegelijk naar iemand. Wie de meeste vingers krijgt, legt uit waarom (of neemt een slok).</p>
+          <div class="area"><button class="act" data-do="count">3… 2… 1… wijs!</button></div>`;
+      case 'poll':
+        return `${badge}<p class="who">${name(p)} leest voor</p><p class="q">${esc(it.text)}</p><p class="how">Hand omhoog als het over jou gaat. Eerlijk zijn!</p>
+          <div class="area"><button class="act" data-do="count">3… 2… 1… handen!</button></div>`;
+      case 'praat':
+        return `${badge}<p class="who">${p ? name(p) + ', jij vertelt' : 'Wie de gsm heeft, vertelt'}</p><p class="q">${esc(it.text)}</p><p class="how">De anderen mogen één vraag doorvragen.</p>`;
+      case 'wz':
+        return `${badge}<p class="who">${p ? name(p) + ', maak de zin af' : 'Maak de zin af'}</p><p class="q">${esc(it.text)}</p>
+          ${it.bot && it.bot.length ? `<div class="area" id="area"><button class="ghost" data-do="ideas">💡 Geen inspiratie? Toon voorbeelden</button></div>` : ''}`;
+      case 'diep':
+        return `${badge}<p class="who">${p ? name(p) + ', neem je tijd' : 'Neem je tijd'}</p><p class="q">${esc(it.text)}</p><p class="how">Wil je niet antwoorden? Tik op ⏭ Andere, geen probleem.</p>`;
+      case 'heet':
+        return `${badge}<p class="who">${p ? name(p) + ', durf jij?' : 'Durf jij?'}</p><p class="q">${esc(it.text)}</p><p class="how">Passen mag altijd: ⏭ Andere. Wat hier gezegd wordt, blijft aan tafel.</p>`;
+      case 'nooit':
+        return `${badge}<p class="who">${name(p)} leest voor</p><p class="q">${esc(it.text)}</p><p class="how">Wie het wél al deed: neem een slok of steek je vinger op. Wil iemand het verhaal horen? Vraag maar!</p>`;
+      case 'liever':
+        return `${badge}<p class="who">${p ? name(p) + ' kiest eerst, dan de rest' : 'Iedereen kiest'}</p><p class="q">Wat heb je liever?</p>
+          <div class="vs"><div class="side a">${esc(it.a)}</div><div class="or">OF</div><div class="side b">${esc(it.b)}</div></div>
+          <div class="area"><button class="act" data-do="count">3… 2… 1… links of rechts!</button></div>`;
+      case 'ken': {
+        const subj = p ? p.n : 'iemand';
+        const txt = it.text.replace(/\{naam\}/g, subj);
+        return `${badge}<p class="who">Over ${esc(subj)}: de anderen raden hardop</p><p class="q">${esc(txt)}</p>
+          <p class="how">Iedereen zegt zijn gok. Dan tikt ${esc(subj)} op het echte antwoord.</p>
+          <div class="area pick">${(it.options || []).map((o) => `<button class="opt" data-ken="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+      }
+    }
+    return '';
+  }
+
+  /* tikken op de kaart */
+  $('#card').addEventListener('click', (e) => {
+    const it = G.cur; if (!it) return;
+    const ans = e.target.closest('[data-ans]'), d = e.target.closest('[data-do]'), k = e.target.closest('[data-ken]');
+    if (ans && !G.done) {
+      G.done = true;
+      const ok = ans.dataset.ans === it.right;
+      document.querySelectorAll('#area [data-ans]').forEach((b) => b.classList.add(b.dataset.ans === it.right ? 'right' : (b === ans ? 'wrong' : 'dim')));
+      const p = player();
+      if (ok) { if (p) G.score[p.n] = (G.score[p.n] || 0) + 1; FE.ok(p ? '+1 voor ' + p.n + '!' : 'Juist!'); }
+      else FE.bad('Helaas!');
+      if (it.q.fact) $('#area').insertAdjacentHTML('beforeend', `<div class="fact">💡 ${esc(it.q.fact)}</div>`);
+      drawScores();
+    } else if (d && d.dataset.do === 'num' && !G.done) {
+      G.done = true;
+      const q = it.q;
+      const v = (GN.fmtNum ? GN.fmtNum(q.answer) : q.answer) + (q.unit ? ' ' + q.unit : '');
+      $('#area').innerHTML = `<div class="big">${esc(v)}</div>${q.fact ? `<div class="fact">💡 ${esc(q.fact)}</div>` : ''}` +
+        (cfg.players.length ? `<p class="how" style="margin:4px 0 0">Wie zat het dichtst? Tik voor +1:</p><div class="pick">${cfg.players.map((p) => `<button class="opt" data-pt="${esc(p.n)}">${p.av} ${esc(p.n)}</button>`).join('')}</div>` : '');
+      FE.pick('');
+    } else if (d && d.dataset.do === 'count') countdown();
+    else if (d && d.dataset.do === 'ideas') { $('#area').innerHTML = `<div class="fact">💡 ${it.bot.map(esc).join(' · ')}</div>`; }
+    else if (k && !G.done) {
+      G.done = true;
+      document.querySelectorAll('[data-ken]').forEach((b) => b.classList.add(b === k ? 'right' : 'dim'));
+      FE.ok('Wie had het juist? 🎯');
+    }
+    const pt = e.target.closest('[data-pt]');
+    if (pt && !pt.classList.contains('right')) {
+      G.score[pt.dataset.pt] = (G.score[pt.dataset.pt] || 0) + 1;
+      document.querySelectorAll('[data-pt]').forEach((b) => { b.disabled = true; b.classList.add(b === pt ? 'right' : 'dim'); });
+      FE.ok('+1 voor ' + pt.dataset.pt + '!');
+      drawScores();
+    }
+  });
+
+  let counting = false;
+  function countdown() {
+    if (counting) return; counting = true;
+    const o = document.createElement('div'); o.className = 'count'; document.body.appendChild(o);
+    const steps = ['3', '2', '1', '👉'];
+    steps.forEach((s, i) => setTimeout(() => {
+      o.innerHTML = `<span>${s}</span>`;
+      try { navigator.vibrate && navigator.vibrate(i === 3 ? [60, 40, 120] : 40); } catch (e) {}
+      if (i === 3) FE.turn('');
+    }, i * 650));
+    setTimeout(() => { o.remove(); counting = false; }, steps.length * 650 + 250);
+  }
+
+  function drawScores() {
+    const has = cfg.players.length && Object.values(G.score).some((v) => v > 0);
+    const p = player();
+    $('#scores').innerHTML = has ? cfg.players.map((x) => `<span class="sc${p && p.n === x.n ? ' me' : ''}">${x.av} ${esc(x.n)} <b>${G.score[x.n] || 0}</b></span>`).join('') : '';
+  }
+
+  function next(skip) {
+    if (counting) return;
+    const card = $('#card');
+    card.classList.add('out');
+    setTimeout(() => { card.classList.remove('out'); if (!skip && cfg.players.length) G.turn++; deal(false); }, 200);
+  }
+  $('#next').addEventListener('click', () => next(false));
+  $('#skip').addEventListener('click', () => next(true));
+
+  // vegen naar links = volgende
+  let sx = null, sy = 0;
+  $('#card').addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  $('#card').addEventListener('touchend', (e) => {
+    if (sx == null) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+    if (dx < -70 && Math.abs(dy) < 60) next(false);
+  }, { passive: true });
+  // toetsen (pc of tv): → of spatie = volgende
+  document.addEventListener('keydown', (e) => {
+    if ($('#game').classList.contains('hidden') || !$('#sheet').classList.contains('hidden')) return;
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(false); }
+    if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); stopAsk(); }
+  });
+
+  /* stoppen: tussenstand en terug naar het begin */
+  function stopAsk() {
+    const rows = cfg.players.slice().sort((a, b) => (G.score[b.n] || 0) - (G.score[a.n] || 0));
+    const any = rows.some((r) => G.score[r.n] > 0);
+    const medal = ['🥇', '🥈', '🥉'];
+    $('#sheet').innerHTML = `<div class="box"><h3>${any ? '🏆 Stand' : 'Stoppen?'}</h3>
+      ${any ? rows.map((r, i) => `<div class="rank"><span class="m">${G.score[r.n] ? medal[i] || '' : ''}</span>${r.av} ${esc(r.n)}<b>${G.score[r.n] || 0}</b></div>`).join('') : `<p class="how" style="margin:0">Je hebt ${G.n} ${G.n === 1 ? 'vraag' : 'vragen'} gespeeld.</p>`}
+      <div class="row2"><button class="ghost" data-s="stay">Verder spelen</button><button class="act" data-s="end">Stoppen</button></div></div>`;
+    $('#sheet').classList.remove('hidden');
+    if (any) FE.win('');
+  }
+  $('#stop').addEventListener('click', stopAsk);
+  $('#sheet').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-s]');
+    if (e.target === $('#sheet') || (b && b.dataset.s === 'stay')) { $('#sheet').classList.add('hidden'); return; }
+    if (b && b.dataset.s === 'end') {
+      $('#sheet').classList.add('hidden'); $('#game').classList.add('hidden'); $('#setup').classList.remove('hidden');
+      document.documentElement.style.removeProperty('--c');
+      drawSetup(); window.scrollTo(0, 0);
+    }
+  });
+  // terug-knop van de gsm tijdens het spel: eerst vragen
+  window.addEventListener('popstate', () => { if (!$('#game').classList.contains('hidden')) { history.pushState({ cafe: 1 }, ''); stopAsk(); } });
+
+  drawSetup();
+  FE.enter($('#setup'));
+})();
+</script>
+</body>
+</html>
