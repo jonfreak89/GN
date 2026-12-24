@@ -62,6 +62,10 @@
   .mode.on::after{content:"✓";border-color:var(--mc);background:var(--mc);color:#1a0f0a;font-weight:800;font-size:13px;display:grid;place-items:center}
   .mode.lock{opacity:.45}
   .mode.lock::after{content:"🔒";border:0;font-size:14px}
+  .themes{display:flex;flex-wrap:wrap;gap:8px}
+  .th{background:var(--card);border:2px solid transparent;border-radius:99px;padding:9px 14px 9px 11px;font-weight:500;font-size:15px;min-height:44px;transition:background .2s,border-color .2s}
+  .th.on{border-color:var(--amber);background:#54331d;font-weight:700}
+  #total{text-align:center;margin-top:16px}
   .go{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));margin-top:22px;width:100%;padding:18px;border-radius:20px;font-family:var(--display);font-weight:800;font-size:22px;
     background:linear-gradient(135deg,var(--amber),var(--orange));color:#2a1406;box-shadow:0 10px 30px -8px rgba(255,122,61,.7)}
   .go:disabled{filter:grayscale(1);opacity:.5}
@@ -161,9 +165,13 @@
   <div class="lvls" id="lvls"></div>
   <p class="note hidden" id="adult">🌶️ Stout is alleen voor volwassenen. Iedereen mag altijd passen.</p>
 
+  <h2>Welk thema? <small id="tcount"></small></h2>
+  <div class="themes" id="themes"></div>
+
   <h2>Wat spelen we? <small id="mcount"></small></h2>
   <div class="modes" id="modes"></div>
 
+  <p class="note" id="total"></p>
   <button class="go" id="start">Start ▶</button>
   <button class="feelbtn" id="feel"></button>
 </div>
@@ -188,6 +196,7 @@
 
 <script src="js/content.js"></script>
 <script src="data/cafe.js"></script>
+<script src="data/cafe-themas.js"></script>
 <script>
 (function () {
   'use strict';
@@ -214,8 +223,10 @@
   const LVL = [null, { e: '😇', n: 'Braaf', d: 'voor iedereen' }, { e: '😈', n: 'Pittig', d: '+ gênant' }, { e: '🌶️', n: 'Stout', d: '18+' }];
 
   /* ---------- instellingen (onthouden) ---------- */
-  const cfg = Object.assign({ players: [], lvl: 1, modes: ['quiz', 'wie', 'praat', 'liever', 'nooit'] }, store('cafe_cfg') || {});
+  const cfg = Object.assign({ players: [], lvl: 1, modes: ['quiz', 'wie', 'praat', 'liever', 'nooit'], themes: [] }, store('cafe_cfg') || {});
   const save = () => store('cafe_cfg', cfg);
+  const THEMAS = GN.CAFE_THEMAS || [], THEMA = {}; THEMAS.forEach((t) => (THEMA[t.id] = t));
+  cfg.themes = (cfg.themes || []).filter((id) => THEMA[id]);
 
   /* ---------- Game Night-vragen laden (op de achtergrond) ---------- */
   const DATA = ['kennis1', 'kennis2', 'grappig', 'donker', 'stout', 'persoonlijk', 'extra-kennis', 'extra-grappig', 'extra-donker', 'extra-stout', 'extra-persoonlijk', 'games-muziek', 'nostalgie', 'donker2', 'waarofnep', 'wiezei', 'extra3', 'nerd', 'retro2', 'top5', 'verhalen', 'nieuw1', 'nieuw2', 'nieuw3', 'extra4a', 'extra4b', 'extra4c', 'seizoen', 'samen', 'lachen', 'duel', 'kaarten', 'kaarten2', 'kaarten3', 'lingo', 'puzzels', 'teken', 'generators', 'hogerlager', 'meer1', 'meer2', 'meer3', 'meer4', 'meer5', 'meer6', 'meer8', 'meer7', 'categorie2', 'meer9', 'meer10', 'anime', 'film2', 'nerd2', 'nerd3', 'games2', 'games3', 'media3', 'games4'];   // zelfde lijst als tv.html
@@ -226,35 +237,55 @@
   DATA.forEach((f) => {
     const s = document.createElement('script');
     s.src = 'data/' + f + '.js'; s.async = false;
-    s.onload = s.onerror = () => { if (++loaded === DATA.length) { ready = true; if (onReady) onReady(); } };
+    s.onload = s.onerror = () => { if (++loaded === DATA.length) isReady(); };
     document.head.appendChild(s);
   });
-  setTimeout(() => { if (!ready) { ready = true; if (onReady) onReady(); } }, 12000);
+  function isReady() { if (ready) return; ready = true; if (onReady) { onReady(); onReady = null; } else drawSetup(); }
+  setTimeout(isReady, 12000);
 
   /* ---------- vragenbak per soort ---------- */
   const seen = new Set(store('cafe_seen') || []);
-  const mark = (id) => { seen.add(id); const a = [...seen]; store('cafe_seen', a.slice(-4000)); };
+  const mark = (id) => { seen.add(id); const a = [...seen]; store('cafe_seen', a.slice(-7000)); };
+  /* bij welke thema's hoort een kaart? (eigen thema, quizcategorie, of herkend aan de tekst) */
+  const thCache = new Map();
+  function themasVan(x) {
+    let r = thCache.get(x.id);
+    if (!r) {
+      if (x.k === 'quiz') r = THEMAS.filter((t) => t.cats.includes(x.q.cat)).map((t) => t.id);
+      else if (x.th) r = [x.th];
+      else { r = GN.themasVan ? GN.themasVan(x.k === 'liever' ? x.a + ' | ' + x.b : x.text) : []; if (x.k === 'heet' && !r.includes('liefde')) r = r.concat('liefde'); }
+      thCache.set(x.id, r);
+    }
+    return r;
+  }
   function pool(id) {
+    const all = poolAll(id);
+    return cfg.themes.length ? all.filter((x) => themasVan(x).some((t) => cfg.themes.includes(t))) : all;
+  }
+  function poolAll(id) {
     const L = cfg.lvl, P = GN.PROMPTS || [], ok = (s) => (s || 1) <= L;
     switch (id) {
       case 'quiz': return GN.QUESTIONS.filter((q) => ['mc', 'tf', 'num', 'bluff'].includes(q.type) && GN.qSpice(q) <= L).map((q) => ({ k: 'quiz', id: q.id, q }));
       case 'wie': return GN.WAARSCH.filter((x) => ok(x.spice)).map((x) => ({ k: 'wie', id: 'ws:' + GN.hash(x.q), text: x.q }))
-        .concat(P.filter((p) => (p.type === 'wie' || p.type === 'poll') && ok(p.spice)).map((p) => ({ k: p.type === 'poll' ? 'poll' : 'wie', id: p.id, text: p.q })));
-      case 'praat': return P.filter((p) => (p.type === 'praat' || p.type === 'wz') && ok(p.spice)).map((p) => ({ k: p.type, id: p.id, text: p.q, bot: p.bot }));
+        .concat(P.filter((p) => (p.type === 'wie' || p.type === 'poll') && ok(p.spice)).map((p) => ({ k: p.type === 'poll' ? 'poll' : 'wie', id: p.id, th: p.th, text: p.q })));
+      case 'praat': return P.filter((p) => (p.type === 'praat' || p.type === 'wz') && ok(p.spice)).map((p) => ({ k: p.type, id: p.id, th: p.th, text: p.q, bot: p.bot }));
       case 'liever': return GN.LIEVER.filter((x) => ok(x.spice)).map((x) => ({ k: 'liever', id: 'lv:' + GN.hash(x.a + '|' + x.b), a: x.a, b: x.b }))
-        .concat(P.filter((p) => p.type === 'liever' && ok(p.spice)).map((p) => ({ k: 'liever', id: p.id, a: p.a, b: p.b })));
-      case 'nooit': return P.filter((p) => p.type === 'nooit' && ok(p.spice)).map((p) => ({ k: 'nooit', id: p.id, text: p.q }));
-      case 'ken': return P.filter((p) => p.type === 'ken' && ok(p.spice)).map((p) => ({ k: 'ken', id: p.id, text: p.q, options: p.options }));
-      case 'diep': return P.filter((p) => p.type === 'diep' && ok(p.spice)).map((p) => ({ k: 'diep', id: p.id, text: p.q }));
-      case 'heet': return L >= 3 ? P.filter((p) => p.type === 'heet').map((p) => ({ k: 'heet', id: p.id, text: p.q })) : [];
+        .concat(P.filter((p) => p.type === 'liever' && ok(p.spice)).map((p) => ({ k: 'liever', id: p.id, th: p.th, a: p.a, b: p.b })));
+      case 'nooit': return P.filter((p) => p.type === 'nooit' && ok(p.spice)).map((p) => ({ k: 'nooit', id: p.id, th: p.th, text: p.q }));
+      case 'ken': return P.filter((p) => p.type === 'ken' && ok(p.spice)).map((p) => ({ k: 'ken', id: p.id, th: p.th, text: p.q, options: p.options }));
+      case 'diep': return P.filter((p) => p.type === 'diep' && ok(p.spice)).map((p) => ({ k: 'diep', id: p.id, th: p.th, text: p.q }));
+      case 'heet': return L >= 3 ? P.filter((p) => p.type === 'heet').map((p) => ({ k: 'heet', id: p.id, th: p.th, text: p.q })) : [];
     }
     return [];
   }
   function draw(mode) {
-    const all = pool(mode);
+    let all = pool(mode);
     if (!all.length) return null;
+    if (cfg.themes.length > 1) {   // elk gekozen thema komt even vaak aan bod, ook al heeft het minder vragen
+      for (const t of shuffle(cfg.themes)) { const a = all.filter((x) => !seen.has(x.id) && themasVan(x).includes(t)); if (a.length) { all = a; break; } }
+    }
     let fresh = all.filter((x) => !seen.has(x.id));
-    if (!fresh.length) { all.forEach((x) => seen.delete(x.id)); fresh = all; }   // alles gezien: deze soort begint opnieuw
+    if (!fresh.length) { all.forEach((x) => seen.delete(x.id)); fresh = all.length > 1 && G.cur ? all.filter((x) => x.id !== G.cur.id) : all; }   // alles gezien: deze soort begint opnieuw
     return rnd(fresh);
   }
 
@@ -266,14 +297,20 @@
     $('#pnote').textContent = n === 0 ? 'Zonder namen geef je de gsm gewoon door. Met namen zie je wie aan de beurt is en tellen de quizpunten.' : n === 1 ? 'Nog iemand erbij? Vanaf 2 spelers kan ook "Hoe goed ken je…?".' : n + ' spelers: de beurt gaat rond.';
     $('#lvls').innerHTML = [1, 2, 3].map((l) => `<button class="lvl${l === 3 ? ' hot' : ''}${cfg.lvl === l ? ' on' : ''}" data-lvl="${l}"><b>${LVL[l].e}</b><span>${LVL[l].n}</span><small>${LVL[l].d}</small></button>`).join('');
     $('#adult').classList.toggle('hidden', cfg.lvl < 3);
+    $('#themes').innerHTML = `<button class="th${cfg.themes.length ? '' : ' on'}" data-th="" aria-pressed="${!cfg.themes.length}">🎲 Alles door elkaar</button>` +
+      THEMAS.map((t) => { const on = cfg.themes.includes(t.id); return `<button class="th${on ? ' on' : ''}" data-th="${t.id}" aria-pressed="${on}">${t.emoji} ${esc(t.name)}</button>`; }).join('');
+    $('#tcount').textContent = cfg.themes.length ? cfg.themes.length + ' gekozen' : 'je mag er meer kiezen';
+    const cnt = {}; if (ready) MODES.forEach((m) => (cnt[m.id] = pool(m.id).length));
+    const leeg = (id) => ready && !cnt[id];
     $('#modes').innerHTML = MODES.map((m) => {
-      const lock = (m.spice && cfg.lvl < m.spice) || (m.need && n < m.need);
+      const lock = leeg(m.id) || (m.spice && cfg.lvl < m.spice) || (m.need && n < m.need);
       const on = !lock && cfg.modes.includes(m.id);
-      const why = m.spice && cfg.lvl < m.spice ? 'Kies eerst 🌶️ Stout.' : m.need && n < m.need ? 'Voeg eerst 2 namen toe.' : m.desc;
+      const why = m.spice && cfg.lvl < m.spice ? 'Kies eerst 🌶️ Stout.' : m.need && n < m.need ? 'Voeg eerst 2 namen toe.' : leeg(m.id) ? 'Geen vragen in dit thema.' : m.desc;
       return `<button class="mode${on ? ' on' : ''}${lock ? ' lock' : ''}" data-mode="${m.id}" style="--mc:${m.c}"><span class="e">${m.e}</span><b>${m.name}</b><small>${why}</small></button>`;
     }).join('');
-    const act = activeModes();
+    const act = activeModes().filter((id) => !leeg(id));
     $('#mcount').textContent = act.length ? act.length + ' gekozen' : 'kies er minstens één';
+    $('#total').textContent = ready && act.length ? act.reduce((a, id) => a + cnt[id], 0).toLocaleString('nl-BE') + ' kaarten klaar' : '';
     $('#start').disabled = !act.length;
     $('#feel').textContent = (FE.enabled() ? '🔔 Trillen en tikjes: aan' : '🔕 Trillen en tikjes: uit');
   }
@@ -292,13 +329,19 @@
     save(); drawSetup(); FE.pick('');
   });
   $('#setup').addEventListener('click', (e) => {
-    const d = e.target.closest('[data-del]'), l = e.target.closest('[data-lvl]'), m = e.target.closest('[data-mode]');
-    if (d) { cfg.players.splice(+d.dataset.del, 1); save(); drawSetup(); }
+    const d = e.target.closest('[data-del]'), l = e.target.closest('[data-lvl]'), m = e.target.closest('[data-mode]'), th = e.target.closest('[data-th]');
+    if (th) {
+      const id = th.dataset.th, i = cfg.themes.indexOf(id);
+      if (!id) cfg.themes = []; else if (i >= 0) cfg.themes.splice(i, 1); else cfg.themes.push(id);
+      save(); drawSetup();
+    }
+    else if (d) { cfg.players.splice(+d.dataset.del, 1); save(); drawSetup(); }
     else if (l) { cfg.lvl = +l.dataset.lvl; if (cfg.lvl === 3 && !cfg.modes.includes('heet')) cfg.modes.push('heet'); save(); drawSetup(); FE.pick(''); }
     else if (m) {
       const id = m.dataset.mode, M = MODE[id];
       if (M.spice && cfg.lvl < M.spice) { FE.toast('Kies eerst 🌶️ Stout'); return; }
       if (M.need && cfg.players.length < M.need) { FE.toast('Voeg eerst 2 namen toe'); $('#name').focus(); return; }
+      if (ready && !pool(id).length) { FE.toast('Geen vragen in dit thema'); return; }
       const i = cfg.modes.indexOf(id);
       if (i >= 0) cfg.modes.splice(i, 1); else cfg.modes.push(id);
       save(); drawSetup();
@@ -323,7 +366,10 @@
   const player = () => cfg.players.length ? cfg.players[G.turn % cfg.players.length] : null;
 
   function pickMode() {
-    const act = activeModes();
+    let act = activeModes();
+    // eerst alles wat nog niet geweest is; pas als alle gekozen kaarten op zijn, begint het opnieuw
+    const fresh = act.filter((m) => pool(m).some((x) => !seen.has(x.id)));
+    if (fresh.length) act = fresh; else act.forEach((m) => pool(m).forEach((x) => seen.delete(x.id)));
     let opts = act.filter((m) => m !== G.last);
     if (!opts.length) opts = act;
     for (let t = 0; t < 8; t++) { const m = rnd(opts); const it = draw(m); if (it) { G.last = m; return it; } opts = opts.filter((x) => x !== m); if (!opts.length) break; }
@@ -349,9 +395,11 @@
     if (!first) FE.pick('');
   }
 
+  // bij gekozen thema's staat het thema op de kaart (bij de quiz staat de categorie er al)
+  function thTag(it) { if (it.k === 'quiz' || !cfg.themes.length) return ''; const t = THEMA[themasVan(it).find((x) => cfg.themes.includes(x))]; return t ? ' · ' + t.emoji + ' ' + esc(t.name) : ''; }
   const name = (p) => p ? esc(p.n) : 'jij';
   function render(it, M, p) {
-    const badge = `<span class="badge">${M.e} ${M.name}${it.k === 'quiz' && GN.CAT[it.q.cat] ? ' · ' + GN.CAT[it.q.cat].emoji + ' ' + esc(GN.CAT[it.q.cat].name) : ''}</span>`;
+    const badge = `<span class="badge">${M.e} ${M.name}${it.k === 'quiz' && GN.CAT[it.q.cat] ? ' · ' + GN.CAT[it.q.cat].emoji + ' ' + esc(GN.CAT[it.q.cat].name) : ''}${thTag(it)}</span>`;
     switch (it.k) {
       case 'quiz': {
         const q = it.q;
