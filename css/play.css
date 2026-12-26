@@ -287,3 +287,9 @@ body.viarelay::after { content: '📡'; position: fixed; right: 6px; bottom: cal
 .pcard.white:disabled { opacity: .45; }
 .pcard.white small { display: block; font-size: 11px; color: #777; font-weight: 600; margin-top: 4px; }
 #kkwrite { margin-top: 10px; }
+
+/* Wie of wat ben ik? */
+.wbhead { display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: var(--muted); }
+.wbhead b { background: var(--amber); color: #201600; border-radius: 99px; padding: 4px 12px; }
+.wbold p { margin: 0 0 6px; color: var(--muted); font-size: 15px; line-height: 1.35; }
+.wbold b { color: var(--text); margin-right: 8px; }

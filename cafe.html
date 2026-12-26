@@ -79,7 +79,7 @@
   .turn .av{font-size:28px;display:inline-block}
   .turn.pop .av{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
   @keyframes pop{0%{transform:scale(.3) rotate(-20deg)}100%{transform:none}}
-  .gbar .n{width:42px;text-align:right;color:var(--muted);font-size:13px;flex:none}
+  .gbar .n{width:44px;text-align:left;color:var(--muted);font-size:13px;flex:none}
   .scores{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
   .scores::-webkit-scrollbar{display:none}
   .sc{flex:none;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:13px;color:var(--muted)}
@@ -179,9 +179,9 @@
 <!-- ======== spel ======== -->
 <div id="game" class="wrap hidden">
   <div class="gbar">
-    <button class="x" id="stop" aria-label="Stoppen">✕</button>
-    <div class="turn" id="turn"></div>
     <div class="n" id="num"></div>
+    <div class="turn" id="turn"></div>
+    <button class="jb-pz" id="stop" aria-label="Pauze"></button>
   </div>
   <div class="scores" id="scores"></div>
   <div class="qcard" id="card"></div>
@@ -524,34 +524,42 @@
   }, { passive: true });
   // toetsen (pc of tv): → of spatie = volgende
   document.addEventListener('keydown', (e) => {
-    if ($('#game').classList.contains('hidden') || !$('#sheet').classList.contains('hidden')) return;
+    if ($('#game').classList.contains('hidden') || !$('#sheet').classList.contains('hidden') || JONB.isOpen()) return;
     if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(false); }
     if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); stopAsk(); }
   });
 
-  /* stoppen: tussenstand en terug naar het begin */
+  /* pauze: hetzelfde menu als in de andere spellen (jonb.js) */
+  JONB.style();
+  const ranks = () => cfg.players.slice().sort((a, b) => (G.score[b.n] || 0) - (G.score[a.n] || 0));
   function stopAsk() {
-    const rows = cfg.players.slice().sort((a, b) => (G.score[b.n] || 0) - (G.score[a.n] || 0));
-    const any = rows.some((r) => G.score[r.n] > 0);
+    if (counting) return;
+    const any = ranks().some((r) => G.score[r.n] > 0);
+    JONB.pauze({ phone: true, resume: () => {},
+      score: any ? { act: () => JONB.menu({ title: 'Stand', phone: true, onDismiss: stopAsk, items: ranks().map((r) => ({ emoji: r.av, label: r.n, note: String(G.score[r.n] || 0), act: stopAsk })).concat({ emoji: '✕', label: 'Terug', main: true, act: stopAsk }) }) } : null,
+      stop: { act: any ? endStand : toStart, sure: any ? 'Jullie gaan naar de eindstand.' : 'Je gaat terug naar het startscherm.' },
+      home: { act: JONB.leave, sure: 'Dit spel stopt dan.' } });
+  }
+  function endStand() {
     const medal = ['🥇', '🥈', '🥉'];
-    $('#sheet').innerHTML = `<div class="box"><h3>${any ? '🏆 Stand' : 'Stoppen?'}</h3>
-      ${any ? rows.map((r, i) => `<div class="rank"><span class="m">${G.score[r.n] ? medal[i] || '' : ''}</span>${r.av} ${esc(r.n)}<b>${G.score[r.n] || 0}</b></div>`).join('') : `<p class="how" style="margin:0">Je hebt ${G.n} ${G.n === 1 ? 'vraag' : 'vragen'} gespeeld.</p>`}
-      <div class="row2"><button class="ghost" data-s="stay">Verder spelen</button><button class="act" data-s="end">Stoppen</button></div></div>`;
+    $('#sheet').innerHTML = `<div class="box"><h3>🏆 Eindstand</h3>${ranks().map((r, i) => `<div class="rank"><span class="m">${G.score[r.n] ? medal[i] || '' : ''}</span>${r.av} ${esc(r.n)}<b>${G.score[r.n] || 0}</b></div>`).join('')}
+      <div class="row2"><button class="ghost" data-s="stay">Toch verder</button><button class="act" data-s="end">Naar het begin</button></div></div>`;
     $('#sheet').classList.remove('hidden');
-    if (any) FE.win('');
+    FE.win('');
+  }
+  function toStart() {
+    $('#sheet').classList.add('hidden'); $('#game').classList.add('hidden'); $('#setup').classList.remove('hidden');
+    document.documentElement.style.removeProperty('--c');
+    drawSetup(); window.scrollTo(0, 0);
   }
   $('#stop').addEventListener('click', stopAsk);
   $('#sheet').addEventListener('click', (e) => {
     const b = e.target.closest('[data-s]');
     if (e.target === $('#sheet') || (b && b.dataset.s === 'stay')) { $('#sheet').classList.add('hidden'); return; }
-    if (b && b.dataset.s === 'end') {
-      $('#sheet').classList.add('hidden'); $('#game').classList.add('hidden'); $('#setup').classList.remove('hidden');
-      document.documentElement.style.removeProperty('--c');
-      drawSetup(); window.scrollTo(0, 0);
-    }
+    if (b && b.dataset.s === 'end') toStart();
   });
   // terug-knop van de gsm tijdens het spel: eerst vragen
-  window.addEventListener('popstate', () => { if (!$('#game').classList.contains('hidden')) { history.pushState({ cafe: 1 }, ''); stopAsk(); } });
+  window.addEventListener('popstate', () => { if (!$('#game').classList.contains('hidden')) { history.pushState({ cafe: 1 }, ''); if (JONB.isOpen()) JONB.close(); else stopAsk(); } });
 
   drawSetup();
   FE.enter($('#setup'));

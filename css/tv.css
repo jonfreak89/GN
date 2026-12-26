@@ -568,3 +568,34 @@ body.bigtext #board .pchip { font-size: 0.85em; }
 .kkcards.small .kkwhite.win { opacity: 1; box-shadow: 0 0 0 5px var(--amber); }
 .kkwinner { font-size: 1.6em; margin: .4em 0; animation: pop .5s .6s both; }
 .kkwinner small { font-size: .6em; color: var(--muted); }
+
+/* ---------- decor per categorie ---------- */
+#plek { position: fixed; left: 0; right: 0; bottom: 0; height: 32.5vw; z-index: 0; pointer-events: none; }
+#plek i { position: absolute; inset: 0; background: center bottom / 100% 100% no-repeat; opacity: 0; transition: opacity 0.9s; -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
+#plek i.on { opacity: 0.85; }
+#plek::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(13, 11, 31, 0) 0, rgba(13, 11, 31, 0.18) 60%, rgba(13, 11, 31, 0.72) 100%); opacity: 0; transition: opacity 0.9s; }
+body.metplek #plek::after { opacity: 1; }
+body.metplek .waitline { background: rgba(13, 11, 31, 0.72); border-radius: 99px; padding: 0.3em 1.1em; width: max-content; max-width: 100%; margin-inline: auto; }
+body.metplek .qtext, body.metplek .qsub, body.metplek .waitline { text-shadow: 0 2px 14px rgba(8, 6, 22, 0.95), 0 0 3px rgba(8, 6, 22, 0.9); }
+body.metplek .opt, body.metplek .tfo, body.metplek .orow, body.metplek .guess, body.metplek .wiecard { background-color: rgba(24, 20, 52, 0.9); }
+
+/* ---------- Wie of wat ben ik? ---------- */
+.wbtop { display: flex; align-items: center; justify-content: space-between; gap: 1em; }
+.wb .qhead { margin-bottom: 0; }
+.wbtop h2 { font-size: 2.9em; margin: 0; text-shadow: 0 2px 14px rgba(8, 6, 22, 0.9); }
+.wbpts { background: var(--amber); color: #201600; border-radius: 18px; padding: 0.3em 1.1em; text-align: center; line-height: 1; }
+.wbpts small { display: block; font-size: 0.85em; font-weight: 700; }
+.wbpts b { font-family: var(--display); font-size: 2.8em; }
+.wbhints { display: grid; gap: 0.45em; margin-top: 0.7em; text-align: left; }
+.wbh { display: flex; align-items: center; gap: 0.9em; background: rgba(24, 20, 52, 0.9); border: 2px solid var(--line); border-radius: 16px; padding: 0.36em 1em; font-size: 1.45em; line-height: 1.2; }
+.wbh b { flex: none; width: 1.7em; height: 1.7em; border-radius: 50%; display: grid; place-items: center; background: var(--ink-3); font-family: var(--display); font-size: 0.9em; }
+.wbh.new { border-color: var(--amber); font-size: 1.85em; font-weight: 700; }
+.wbh.new b { background: var(--amber); color: #201600; }
+.wbh.dicht { opacity: 0.5; background: rgba(24, 20, 52, 0.55); padding-block: 0.25em; }
+.wbopts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6em; margin-top: 0.6em; }
+.wbopts span { background: var(--pink); color: #fff; border-radius: 14px; padding: 0.55em; text-align: center; font-weight: 800; font-size: 1.5em; line-height: 1.1; display: grid; place-items: center; }
+.wbwins { margin-top: 0.4em; font-size: 1.3em; font-weight: 700; }
+.wbans { font-family: var(--display); font-weight: 800; font-size: 5.4em; line-height: 1; color: var(--amber); text-shadow: 0 4px 22px rgba(8, 6, 22, 0.9); margin: 0.1em 0 0.2em; }
+.wbhints.klein .wbh { font-size: 1.3em; }
+.wbh.raak { border-color: var(--mint); }
+.wbh .who { margin-left: auto; }

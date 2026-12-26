@@ -12,11 +12,14 @@ Iedereen kiest op zijn telefoon een naam, poppetje en kleur.
 
 Telefoon op slot of pagina herladen? Je komt vanzelf terug op je plek, met je punten. Crasht de TV, herlaad dan gewoon: het spel staat gepauzeerd klaar en de telefoons verbinden opnieuw.
 
-## Afstandsbediening op de TV
+## Afstandsbediening, pauze en terug
 
-Druk op **OK** op de afstandsbediening (of Enter op een toetsenbord) voor het TV-menu: starten, pauze, volgende stap, +15 seconden, overslaan, stoppen en terug naar het menu van jonb.be. Kiezen met ▲ ▼, bevestigen met OK, sluiten met de terug-toets. Het doet hetzelfde als de knoppen van de spelleider op de telefoon.
+In alle spellen van jonb.be hetzelfde (het menu zit in `js/jonb.js`: `JONB.pauze`, `pauzeSync`, `pauzeGast`, `terug`):
 
-Het menu en de overgang van en naar jonb.be zitten in `js/jonb.js` (dezelfde kopie staat in Draaitafel) en `js/remote.js`.
+- **TV:** OK = volgende als er niks te antwoorden valt, anders het pauzemenu. Terug = pauzemenu, nog eens terug = verder spelen. ⏯ of P = pauze aan en uit.
+- **Telefoon van de spelleider 👑:** ⏸ rechtsboven, of de terug-knop van de telefoon. Verder, volgende, +15 seconden, overslaan, spelers, instellingen en stoppen.
+- **Andere telefoons:** zien dat het spel pauzeert. De terug-knop vraagt eerst of je het spel wil verlaten.
+- **Stoppen** gaat naar de eindstand (zonder punten: naar de lobby).
 
 ## Voorlezen
 
@@ -48,7 +51,7 @@ Normaal praten telefoons en TV rechtstreeks met elkaar. Op sommige netwerken mag
 - **Drankspel (optioneel):** de TV zegt na elke vraag wie een slokje neemt. Staat standaard uit.
 - **Eregalerij:** de TV onthoudt de winnaars van eerdere avonden en toont ze in de lobby.
 - **Wachten op je telefoon:** een weetje, noppenfolie om te knappen of je eigen statistieken.
-- **Bediening voor de spelleider** (👑 Bediening): pauze, volgende stap, +15 seconden, vraag of ronde overslaan, muziek, effecten, voorlezen, grote tekst, drankspel en rad aan of uit.
+- **Decor per categorie:** een ruimteschip bij sci-fi, een jungle bij dieren, een café bij bier. De tekeningen staan in `/hitster/zalen.js`, de koppeling categorie → plek in `js/tv4.js`.
 
 ## Online zetten (GitHub Pages)
 
@@ -79,6 +82,7 @@ Na een minuutje staat het op `https://jonfreak89.github.io/GN/`.
 | De kudde | Typ wat de meeste anderen ook zullen typen. De grootste groep scoort, de enige eenling krijgt de roze koe |
 | Golflengte | Eén speler ziet een geheim punt op een schaal en geeft een hint, de rest schuift naar waar het ligt |
 | Eén woord | Iedereen geeft één hint van één woord, dubbele hints vallen weg, de rader moet het woord vinden |
+| Wie of wat ben ik? | Vijf hints, van moeilijk naar makkelijk. Eén poging per hint: 100, 80, 60, 40 of 20 punten. Bij de laatste hint krijg je vier keuzes (`data/wieben.js`) |
 | Teken-telefoon | Zin → tekening → zin → tekening. Aan het eind zie je hoe het uit de hand liep |
 | Wie van ons…? | Wie van jullie zou het eerst…? Wijs iemand aan. Met de meerderheid mee = punten |
 | Liever… of…? | Twee keuzes. Kies wat jij liever hebt en voorspel wat de meesten kiezen |

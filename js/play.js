@@ -137,6 +137,7 @@
       const f = SCREENS[v.screen] || SCREENS.wait;
       const focusId = document.activeElement && document.activeElement.id;
       screen.innerHTML = (v.deadline && !['wait', 'result', 'lobby', 'end'].includes(v.screen) ? '<div class="tbar"><i id="tb"></i></div>' : '') + f(v);
+      if (v.me && v.me.isGm && ['cast', 'intro', 'reveal', 'scores', 'highlights', 'board', 'radSpin', 'ttShow'].includes(v.kind)) screen.insertAdjacentHTML('beforeend', '<button class="cta" data-gm="gm:next">Volgende ▶</button>');
       wire(v);
       wireRoom();
       wireReacts();
@@ -151,9 +152,9 @@
     bar.innerHTML = `<div class="me"><span class="av" style="--c:${me.color}">${me.avatar}</span>
       <div style="min-width:0"><div class="nm">${esc(me.name)}${me.isGm ? ' 👑' : ''}</div>
       <div>${teamBadge()}<span class="sc">${me.score}</span> <span class="rank">${me.playing && view.kind !== 'lobby' && me.rank ? `· ${me.rank}e plaats` : ''}${me.powerups && me.powerups.length ? ` · ${me.powerups.map((p) => GN.POWERUPS[p].emoji).join(' ')}` : ''}</span></div></div></div>
-      ${me.isGm && view.kind !== 'lobby' ? '<button class="iconbtn gmbtn" id="gmbtn" aria-label="Bediening">👑<small>Bediening</small></button>' : ''}`;
+      ${me.isGm && view.kind !== 'lobby' ? '<button class="jb-pz" id="gmbtn" aria-label="Pauze"></button>' : ''}`;
     const g = $('#gmbtn');
-    if (g) g.onclick = () => { sheet = 'gm'; renderSheet(); };
+    if (g) g.onclick = () => { if (view.paused) pauseMenu(); else act('gm:pause'); };
   }
 
   function teamBadge() {
@@ -215,7 +216,7 @@
   // open/dicht-stand van de uitklapblokken in de lobby onthouden
   const acc = { custom: false, extra: false };
   const ROUND_GROUPS = [
-    ['Kennis', ['mc', 'tf', 'emoji', 'hl', 'num', 'order', 'lingo', 'puzzel']],
+    ['Kennis', ['mc', 'tf', 'emoji', 'wieben', 'hl', 'num', 'order', 'lingo', 'puzzel']],
     ['Bluffen', ['bluff', 'echt', 'leugen', 'wiezei']],
     ['Over jullie', ['persoonlijk', 'waarsch', 'liever', 'top5', 'kudde', 'golf']],
     ['Lachen', ['duel', 'kaarten']],
@@ -549,6 +550,15 @@
         ${v.suggest ? `<button class="cta ghost small" id="sugg">💡 Gebruik: “${esc(v.suggest)}”</button>` : ''}
         <button class="cta" id="send" disabled>Insturen</button>`;
     },
+    wieben(v) {
+      const last = v.n === 4;
+      if (v.answered) return waitBox(v.miss ? 'Dat is het niet' : 'Even wachten', (v.miss ? `Jij zei: <b>“${esc(v.miss)}”</b><br>` : '') + (last ? 'Kijk naar de TV.' : 'De volgende hint komt eraan.'));
+      return `${catLine(v)}<div class="wbhead"><span>${esc(v.ask)}</span><b>${v.pts} punten</b></div>
+        <div class="q">${esc(v.hints[v.n])}</div>
+        ${v.n ? `<div class="wbold">${v.hints.slice(0, v.n).map((h, i) => `<p><b>${i + 1}</b>${esc(h)}</p>`).join('')}</div>` : ''}
+        ${last ? optionButtons(v.options) : `<input class="field" id="txt" maxlength="40" autocomplete="off" placeholder="Ik weet het: …"><button class="cta" id="send" disabled>Dit is het!</button>
+        <button class="cta ghost" id="wbpas">Nog niet, volgende hint</button>`}`;
+    },
     gfclue(v) {
       if (v.answered) return waitBox('Hint verstuurd 📡', `<b>"${esc(v.myAnswer)}"</b><br>Nu maar hopen dat ze je snappen.`);
       return `<div class="catline">📡 Golflengte · alleen jij ziet dit</div>
@@ -620,16 +630,8 @@
   function gmControls(v) {
     if (!v.gm) return '';
     const s = v.settings || {};
-    const tile = (attr, e, t, on = true, extra = '') => `<button class="gmtile ${on ? '' : 'off'}" ${attr} ${on ? '' : 'disabled'} ${extra}><span class="e">${e}</span>${t}</button>`;
     const sw = (k, e, t, val) => `<button class="gmsw ${val ? 'on' : ''}" data-set="${k}"><span class="e">${e}</span>${t}<i></i></button>`;
-    return `<div class="gmgrid">
-        ${tile('data-gm="gm:pause"', v.paused ? '▶️' : '⏸️', v.paused ? 'Hervatten' : 'Pauze', true, 'style="grid-column:1/-1"')}
-        ${tile('data-gm="gm:next"', '⏩', 'Volgende stap', v.gm.canNext && !v.paused)}
-        ${tile('data-gm="gm:addtime"', '⏱️', '+15 seconden', v.gm.canTime && !v.paused)}
-        ${tile('data-gm="gm:skip"', '⏭️', 'Vraag overslaan', v.gm.canSkip && !v.paused)}
-        ${tile('data-gm="gm:skipround" data-confirm="Deze hele ronde overslaan?"', '⏩⏩', 'Ronde overslaan', v.gm.canSkipRound && !v.paused)}
-      </div>
-      <div class="label" style="margin-top:14px">Geluid en beeld</div>
+    return `<div class="label" style="margin-top:14px">Geluid en beeld</div>
       <div class="gmsws">
         ${sw('music', '🎵', 'Muziek', s.music !== false)}
         ${sw('sfx', '🔔', 'Effecten', s.sfx !== false)}
@@ -638,10 +640,7 @@
         ${sw('drink', '🍺', 'Drankspel', !!s.drink)}
         ${sw('wheel', '🎡', 'Rad', s.wheel !== false)}
       </div>
-      <div class="gmgrid" style="margin-top:14px">
-        ${tile('data-sheet="players"', '👥', 'Spelers')}
-        ${tile('data-gm="gm:stop" data-confirm="Spel stoppen en terug naar de lobby?"', '🛑', 'Stoppen')}
-      </div>`;
+`;
   }
   function wireSettings(root) {
     root.querySelectorAll('[data-set]').forEach((b) => (b.onclick = () => {
@@ -730,6 +729,11 @@
         on('#send', () => { if (inp.value.trim()) act('answer', { v: inp.value.trim() }); });
         break;
       }
+      case 'wieben': {
+        if (v.options) { screen.querySelectorAll('.ch').forEach((b) => (b.onclick = () => act('answer', { v: +b.dataset.i }))); break; }
+        on('#wbpas', () => act('answer', { v: '__pas' }));
+      }
+      // falls through: het tekstvak werkt zoals bij de andere rondes
       case 'textin': case 'gfclue': {
         const inp = $('#txt');
         if (!inp) break;
@@ -956,13 +960,39 @@
     root.querySelectorAll('[data-gmto]').forEach((b) => (b.onclick = () => { if (confirm('Spelleider doorgeven?')) { act('gm:transfer', { id: b.dataset.gmto }); sheet = null; renderSheet(); } }));
   }
 
+  // ---------- pauze: hetzelfde menu als in de andere spellen (jonb.js) ----------
+  if (window.JONB) JONB.style();
+  function pauseMenu() {
+    const J = window.JONB, v = view;
+    if (!J || !v || !v.me) return;
+    const on = !!v.paused && !['lobby', 'end'].includes(v.kind);
+    if (!v.me.isGm) return J.pauzeGast(on);
+    if (on && sheet) return;
+    const g = v.gm || {}, go = (a) => () => act(a);
+    J.pauzeSync(on, () => ({
+      phone: true,
+      resume: go('gm:pause'), next: g.canNext ? go('gm:next') : null, time: g.canTime ? go('gm:addtime') : null,
+      skip: g.canSkip ? { label: 'Vraag overslaan', act: go('gm:skip') } : null,
+      skipRound: g.canSkipRound ? { act: go('gm:skipround'), sure: 'Deze ronde komt niet meer terug.' } : null,
+      players: { hold: true, act: () => { sheet = 'players'; renderSheet(); } },
+      settings: { hold: true, act: () => { sheet = 'gm'; renderSheet(); } },
+      stop: { act: go('gm:stop'), sure: 'Jullie gaan naar de eindstand.' },
+    }));
+  }
+  // terug-knop van de telefoon: venster dicht, pauze, of vragen of je weg wil
+  if (window.JONB) JONB.terug(() => {
+    if (sheet) { sheet = null; ui.puType = null; return renderSheet(); }
+    if (view && view.me && view.me.isGm && !['lobby', 'end'].includes(view.kind)) return act('gm:pause');
+    JONB.verlaat();
+  });
+
   // ---------- sheets ----------
   function renderSheet() {
     const el = $('#sheet');
-    if (!sheet || !view) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+    if (!sheet || !view) { el.classList.add('hidden'); el.innerHTML = ''; pauseMenu(); return; }
     el.classList.remove('hidden');
     let html = '';
-    if (sheet === 'gm') html = `<h3>Bediening 👑</h3>${gmControls(view)}`;
+    if (sheet === 'gm') html = `<h3>Instellingen</h3>${gmControls(view)}`;
     else if (sheet === 'players') html = `<h3>Spelers</h3><div class="plist">${playerRows({ players: view.gm ? view.gm.players : [] })}</div>`;
     else if (sheet === 'profile') html = profileForm(view.me).replace('Wie ben jij?', 'Profiel aanpassen') + '<button class="cta" id="psave">Opslaan</button>';
     else if (sheet === 'pu') {

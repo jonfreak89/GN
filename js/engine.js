@@ -1432,6 +1432,8 @@
     gmAction(act) {
       const s = this.s;
       const st = s.step;
+      // vanuit het pauzemenu: eerst verder, dan de actie
+      if (s.paused && ['gm:next', 'gm:skip', 'gm:skipround', 'gm:addtime'].includes(act.a)) this.gmAction({ a: 'gm:pause' });
       switch (act.a) {
         case 'gm:settings': {
           const n = act.settings || {};
@@ -1505,7 +1507,11 @@
           Object.keys(this.seen).forEach((k) => delete this.seen[k]);
           this.onSeen(null);
           return this.changed();
-        case 'gm:stop': case 'gm:lobby':
+        case 'gm:stop':
+          // is er al gescoord, dan eerst de eindstand
+          if (!['lobby', 'end', 'highlights'].includes(st.kind) && this.contestants().some((p) => p.score > 0)) { s.paused = null; this.botQueue = []; return this.endGame(); }
+        // falls through
+        case 'gm:lobby':
           s.step = { kind: 'lobby', id: ++s.stepCounter };
           s.paused = null;
           s.round = null;
