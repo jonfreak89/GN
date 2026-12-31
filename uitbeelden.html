@@ -20,6 +20,7 @@
   img{-webkit-user-drag:none;pointer-events:none}
   .hidden{display:none!important}
   .wrap{max-width:560px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+  .home b{color:#ff4f8b}
   .home{color:var(--muted);text-decoration:none;font-weight:500;font-size:15px;padding:8px 0;display:inline-block}
   h1{font-family:var(--display);font-weight:800;font-size:42px;letter-spacing:-.03em;line-height:1;margin:12px 0 6px;display:flex;align-items:center;gap:12px}
   h1 img{width:62px;animation:sway 3s ease-in-out infinite;transform-origin:50% 90%}
@@ -59,7 +60,7 @@
   .kaart.in{animation:kin .42s cubic-bezier(.2,1.2,.3,1)}
   @keyframes kin{0%{transform:scale(.82) rotate(-4deg);opacity:0}}
   .groot{width:min(78vw,46dvh);height:min(78vw,46dvh);object-fit:contain;filter:drop-shadow(0 14px 14px rgba(0,0,0,.32));animation:adem 2.6s ease-in-out infinite}
-  svg.groot{width:min(96vw,60dvh);height:min(96vw,60dvh);filter:none;max-width:100%;max-height:100%}
+  svg.groot{width:min(92vw,54dvh);height:min(92vw,54dvh);filter:none;max-width:100%}
   @keyframes adem{50%{transform:scale(1.045)}}
   .av{width:min(46vw,28dvh);animation:hop2 1.5s ease-in-out infinite}
   @keyframes hop2{0%,100%{transform:none}40%{transform:translateY(-16px) rotate(4deg)}}
@@ -71,6 +72,7 @@
   .ring.om img{animation:none}
   .piep{position:absolute;right:14px;bottom:14px;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center}
   .piep img{width:42px}
+  .piepkijk>div{display:flex;flex-direction:column;align-items:center}
   .piepkijk{position:absolute;inset:0;background:linear-gradient(160deg,var(--pa),var(--pb));display:grid;place-items:center;pointer-events:none}
   .naam{font-family:var(--display);font-weight:800;font-size:clamp(23px,7vw,34px);line-height:1.1;text-align:center;padding:0 16px;margin-top:4px;text-shadow:0 2px 6px rgba(0,0,0,.35)}
   .toon .groot{width:min(60vw,30dvh);height:min(60vw,30dvh)}.toon svg.groot{width:min(80vw,38dvh);height:min(80vw,38dvh)}
@@ -103,9 +105,9 @@
 <body>
 <script src="js/jonb.js"></script>
 <div id="setup" class="wrap">
-  <a class="home" href="cafe.html">← Op café</a>
+  <a class="home" href="/">← jonb<b>.</b>be</a>
   <h1><img src="data/uitbeelden/1f3ad.webp" alt="">Uitbeelden</h1>
-  <p class="lead">Eén speler kijkt naar het prentje en beeldt het uit, de rest raadt. Tijdens het spel hoeft niemand te lezen.</p>
+  <p class="lead">Eén speler kijkt naar het prentje en beeldt het uit, de rest raadt. Lezen hoeft niet: het woord staat er wel bij.</p>
   <h2>Wie speelt er mee? <small>elk kiest een dier</small></h2>
   <div class="who" id="who"></div>
   <h2>Hoe moeilijk?</h2>
@@ -181,6 +183,8 @@
   /* de prentjes van de volgende kaart al ophalen, dan staat ze er meteen */
   function laad(x) { (x.id[0] === 'm' ? UB_PRENTJES(x.id) : [DIR + x.id + '.webp']).forEach((u) => { const i = new Image(); i.src = u; }); }
   function neem() { G.x = G.volgend && past(G.volgend) ? G.volgend : trek(G.x); gezien.add(G.x.id); store('ub_gezien', [...gezien]); G.volgend = trek(G.x); }
+  /* het prentje met zijn naam eronder: zo weet wie kan lezen zeker wat het is */
+  const metNaam = (x) => plaatje(x) + `<div class="naam">${x.n}</div>`;
   function kaart(h, soort, extra) { const k = $('#kaart'); k.className = 'kaart ' + (extra || '') + (soort ? '' : ' stil'); if (soort) { k.style.setProperty('--a', SOORT[soort][1]); k.style.setProperty('--b', SOORT[soort][2]); } else { k.style.removeProperty('--a'); k.style.removeProperty('--b'); } k.innerHTML = h; void k.offsetWidth; k.classList.add('in'); }
   function nav(cls, h) { $('#nav').className = 'nav ' + cls; $('#nav').innerHTML = h; }
   function stand() { $('#sc').innerHTML = cfg.wie.map((d) => `<span class="p ${d === nu() ? 'nu' : ''}" data-p="${d}">${I(d)}${G.stand[d] || 0}</span>`).join(''); const e = $('#sc .nu'); if (e) e.scrollIntoView({ inline: 'center', block: 'nearest' }); }
@@ -193,7 +197,7 @@
   }
   function kijk() {
     G.stap = 'kijk'; neem();
-    kaart(plaatje(G.x), G.x.c);
+    kaart(metNaam(G.x), G.x.c);
     nav('', `<button data-a="ander" aria-label="Ander prentje">${I('1f504')}</button><button class="ja" data-a="doe" aria-label="Beginnen">${I('1f3ad')}</button>`);
   }
   function doe() {
@@ -230,7 +234,7 @@
   function toon(goed) {
     G.stap = 'toon'; stop();
     const rest = cfg.wie.filter((d) => d !== nu());
-    kaart(plaatje(G.x) + `<div class="naam">${G.x.n}</div>` + (goed && rest.length ? `<div class="raders"><span class="q">?</span>${rest.map((d, i) => `<button data-r="${d}" style="animation-delay:${.25 + i * .07}s" aria-label="Geraden door">${I(d)}</button>`).join('')}</div>` : ''), G.x.c, 'toon');
+    kaart(metNaam(G.x) + (goed && rest.length ? `<div class="raders"><span class="q">?</span>${rest.map((d, i) => `<button data-r="${d}" style="animation-delay:${.25 + i * .07}s" aria-label="Geraden door">${I(d)}</button>`).join('')}</div>` : ''), G.x.c, 'toon');
     nav('een', `<button class="ja" data-a="volgende" aria-label="Volgende">${I('1f449')}</button>`);
     if (goed) { FE.ok(''); ster(nu()); }
     setTimeout(() => zeg(G.x.n), goed ? 650 : 150);
@@ -256,7 +260,7 @@
   });
   /* oogjes vasthouden = nog even naar het prentje kijken */
   const piepUit = () => { const p = $('.piepkijk'); if (p) p.remove(); };
-  $('#kaart').addEventListener('pointerdown', (e) => { const p = e.target.closest('#piep'); if (!p) return; e.preventDefault(); piepUit(); const d = document.createElement('div'); d.className = 'piepkijk'; d.style.cssText = p.getAttribute('style'); d.innerHTML = plaatje(G.x); $('#kaart').appendChild(d); });
+  $('#kaart').addEventListener('pointerdown', (e) => { const p = e.target.closest('#piep'); if (!p) return; e.preventDefault(); piepUit(); const d = document.createElement('div'); d.className = 'piepkijk'; d.style.cssText = p.getAttribute('style'); d.innerHTML = `<div>${metNaam(G.x)}</div>`; $('#kaart').appendChild(d); });
   ['pointerup', 'pointercancel', 'blur'].forEach((v) => addEventListener(v, piepUit));
   addEventListener('contextmenu', (e) => { if (G.stap) e.preventDefault(); });
 

@@ -121,6 +121,11 @@
   .pick{display:flex;flex-wrap:wrap;gap:7px}
   .pick .opt{padding:9px 12px;font-size:15px}
 
+  .beeld{flex:1 1 auto;min-height:150px;margin-top:10px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(0,0,0,.2);overflow:hidden}
+  .beeld.open{background:linear-gradient(160deg,#8fc7ff,#3a6fc4)}
+  .beeld .dicht{font-size:92px;line-height:1}
+  .beeld svg,.beeld img{width:min(74vw,34dvh);height:min(74vw,34dvh)}.beeld img{width:min(56vw,28dvh);height:min(56vw,28dvh);filter:drop-shadow(0 10px 10px rgba(0,0,0,.3))}
+  .beeld b{font-family:var(--display);font-size:clamp(21px,6.4vw,30px);line-height:1.1;text-align:center;padding:0 12px 10px;text-shadow:0 2px 5px rgba(0,0,0,.35)}
   .nav{display:grid;grid-template-columns:1fr 2fr;gap:9px;padding-bottom:4px}
   .nav button{border-radius:18px;padding:16px 10px;font-weight:700;font-size:17px}
   .skip{background:rgba(255,255,255,.08);color:var(--muted)}
@@ -155,7 +160,7 @@
   </div>
   <h1><span>🍻</span> Op café</h1>
   <p class="lead">Geef de gsm rond. Lees de vraag voor, praat, lach, en tik op <b>Volgende</b>.</p>
-  <a class="kids" href="uitbeelden.html"><img src="data/uitbeelden/1f3ad.webp" alt=""><span><b>Uitbeelden</b><small>Met prentjes, ook voor kinderen die nog niet lezen</small></span><i>›</i></a>
+  <a class="kids" href="uitbeelden.html"><img src="data/uitbeelden/1f3ad.webp" alt=""><span><b>Uitbeelden</b><small>Apart spel met prentjes, ook voor kinderen die nog niet lezen</small></span><i>›</i></a>
 
   <h2>Wie speelt er mee? <small>mag ook zonder namen</small></h2>
   <form class="add" id="addf" autocomplete="off">
@@ -201,6 +206,8 @@
 <script src="js/content.js"></script>
 <script src="data/cafe.js"></script>
 <script src="data/cafe-themas.js"></script>
+<script src="data/uitbeelden.js"></script>
+<script src="js/mannetjes.js"></script>
 <script>
 (function () {
   'use strict';
@@ -215,6 +222,7 @@
   /* ---------- de soorten vragen ---------- */
   const MODES = [
     { id: 'quiz', e: '🧠', name: 'Quiz', desc: 'Weetjes uit Game Night. Wie juist heeft, scoort.', c: '#9b7bff' },
+    { id: 'beeld', e: '🎭', name: 'Uitbeelden', desc: 'Kijk stiekem naar het prentje en beeld het uit.', c: '#6fb1ff' },
     { id: 'wie', e: '👉', name: 'Wie van ons…?', desc: 'Op drie wijst iedereen naar iemand.', c: '#ffb627' },
     { id: 'praat', e: '💬', name: 'Leer elkaar kennen', desc: 'Jij vertelt, de rest vraagt door.', c: '#4cc9f0' },
     { id: 'liever', e: '⚖️', name: 'Liever dit of dat', desc: 'Kies een kant en verdedig je keuze.', c: '#3ddc97' },
@@ -227,7 +235,7 @@
   const LVL = [null, { e: '😇', n: 'Braaf', d: 'voor iedereen' }, { e: '😈', n: 'Pittig', d: '+ gênant' }, { e: '🌶️', n: 'Stout', d: '18+' }];
 
   /* ---------- instellingen (onthouden) ---------- */
-  const cfg = Object.assign({ players: [], lvl: 1, modes: ['quiz', 'wie', 'praat', 'liever', 'nooit'], themes: [] }, store('cafe_cfg') || {});
+  const cfg = Object.assign({ players: [], lvl: 1, modes: ['quiz', 'beeld', 'wie', 'praat', 'liever', 'nooit'], themes: [] }, store('cafe_cfg') || {});
   const save = () => store('cafe_cfg', cfg);
   const THEMAS = GN.CAFE_THEMAS || [], THEMA = {}; THEMAS.forEach((t) => (THEMA[t.id] = t));
   cfg.themes = (cfg.themes || []).filter((id) => THEMA[id]);
@@ -264,12 +272,15 @@
   }
   function pool(id) {
     const all = poolAll(id);
+    if (id === 'beeld') return all;   // prentjes horen bij geen enkel thema en doen dus altijd mee
     return cfg.themes.length ? all.filter((x) => themasVan(x).some((t) => cfg.themes.includes(t))) : all;
   }
+  const BEELD = (window.UB_ACTS || []).concat((window.UB_PLAAT || []).map((x) => ({ id: x[0], c: x[1], l: x[2], n: x[3] }))).map((x) => ({ k: 'beeld', id: 'ub:' + x.id, p: x.id, text: x.n }));
   function poolAll(id) {
     const L = cfg.lvl, P = GN.PROMPTS || [], ok = (s) => (s || 1) <= L;
     switch (id) {
       case 'quiz': return GN.QUESTIONS.filter((q) => ['mc', 'tf', 'num', 'bluff'].includes(q.type) && GN.qSpice(q) <= L).map((q) => ({ k: 'quiz', id: q.id, q }));
+      case 'beeld': return BEELD;
       case 'wie': return GN.WAARSCH.filter((x) => ok(x.spice)).map((x) => ({ k: 'wie', id: 'ws:' + GN.hash(x.q), text: x.q }))
         .concat(P.filter((p) => (p.type === 'wie' || p.type === 'poll') && ok(p.spice)).map((p) => ({ k: p.type === 'poll' ? 'poll' : 'wie', id: p.id, th: p.th, text: p.q })));
       case 'praat': return P.filter((p) => (p.type === 'praat' || p.type === 'wz') && ok(p.spice)).map((p) => ({ k: p.type, id: p.id, th: p.th, text: p.q, bot: p.bot }));
@@ -400,7 +411,7 @@
   }
 
   // bij gekozen thema's staat het thema op de kaart (bij de quiz staat de categorie er al)
-  function thTag(it) { if (it.k === 'quiz' || !cfg.themes.length) return ''; const t = THEMA[themasVan(it).find((x) => cfg.themes.includes(x))]; return t ? ' · ' + t.emoji + ' ' + esc(t.name) : ''; }
+  function thTag(it) { if (it.k === 'quiz' || it.k === 'beeld' || !cfg.themes.length) return ''; const t = THEMA[themasVan(it).find((x) => cfg.themes.includes(x))]; return t ? ' · ' + t.emoji + ' ' + esc(t.name) : ''; }
   const name = (p) => p ? esc(p.n) : 'jij';
   function render(it, M, p) {
     const badge = `<span class="badge">${M.e} ${M.name}${it.k === 'quiz' && GN.CAT[it.q.cat] ? ' · ' + GN.CAT[it.q.cat].emoji + ' ' + esc(GN.CAT[it.q.cat].name) : ''}${thTag(it)}</span>`;
@@ -422,6 +433,9 @@
         }
         return `${badge}${who}<p class="q">${esc(q.q)}</p><div class="area" id="area">${area}</div>`;
       }
+      case 'beeld':
+        return `${badge}<p class="who">${p ? name(p) + ' beeldt uit' : 'Wie de gsm heeft, beeldt uit'}</p><div class="beeld" id="beeld"><span class="dicht">🙈</span></div><p class="how" id="bhow">Alleen jij kijkt. De rest kijkt even weg.</p>
+          <div class="area" id="area"><button class="act" data-do="toon">👀 Toon het prentje</button></div>`;
       case 'wie':
         return `${badge}<p class="who">${name(p)} leest voor</p><p class="q">${esc(it.text)}</p><p class="how">Op drie wijst iedereen tegelijk naar iemand. Wie de meeste vingers krijgt, legt uit waarom (of neemt een slok).</p>
           <div class="area"><button class="act" data-do="count">3… 2… 1… wijs!</button></div>`;
@@ -481,6 +495,7 @@
       document.querySelectorAll('[data-ken]').forEach((b) => b.classList.add(b === k ? 'right' : 'dim'));
       FE.ok('Wie had het juist? 🎯');
     }
+    else if (d && /^(toon|verberg|geraden|niet)$/.test(d.dataset.do) && it.k === 'beeld') beeld(d.dataset.do, it);
     const pt = e.target.closest('[data-pt]');
     if (pt && !pt.classList.contains('right')) {
       G.score[pt.dataset.pt] = (G.score[pt.dataset.pt] || 0) + 1;
@@ -489,6 +504,22 @@
       drawScores();
     }
   });
+
+  /* uitbeelden: kijken, verbergen, spelen, en dan wie het raadde */
+  function beeld(wat, it) {
+    const prent = (it.p[0] === 'm' ? UB_TEKEN(it.p) : `<img src="data/uitbeelden/${it.p}.webp" alt="">`) + `<b>${esc(it.text)}</b>`, b = $('#beeld'), a = $('#area'), h = $('#bhow');
+    if (wat === 'toon') { b.innerHTML = prent; b.classList.add('open'); h.textContent = 'Onthouden? Verberg het dan en begin.'; a.innerHTML = '<button class="act" data-do="verberg">🙈 Verberg en beeld uit</button>'; FE.pick(''); }
+    else if (wat === 'verberg') { b.innerHTML = '<span class="dicht">🎭</span>'; b.classList.remove('open'); h.textContent = 'Niet praten. De anderen roepen wat het is.'; a.innerHTML = '<button class="act" data-do="geraden">👏 Geraden!</button><div class="tf"><button class="ghost" data-do="toon">👀 Nog eens kijken</button><button class="ghost" data-do="niet">Niet geraden</button></div>'; FE.turn(''); }
+    else {
+      G.done = true; b.innerHTML = prent; b.classList.add('open'); const p = player();
+      if (wat === 'niet') { h.textContent = 'Volgende keer beter!'; a.innerHTML = ''; FE.bad(''); return; }
+      if (p) { G.score[p.n] = (G.score[p.n] || 0) + 1; drawScores(); }
+      const rest = cfg.players.filter((x) => x !== p);
+      h.textContent = p && rest.length ? 'Punt voor ' + p.n + '. Wie raadde het? Die krijgt ook +1:' : 'Goed gedaan!';
+      a.innerHTML = p && rest.length ? `<div class="pick">${rest.map((x) => `<button class="opt" data-pt="${esc(x.n)}">${x.av} ${esc(x.n)}</button>`).join('')}</div>` : '';
+      FE.ok(p ? '+1 voor ' + p.n + '!' : 'Goed zo!');
+    }
+  }
 
   let counting = false;
   function countdown() {
