@@ -34,9 +34,6 @@
   h1 span{display:inline-block;animation:sway 3s ease-in-out infinite;transform-origin:50% 90%}
   @keyframes sway{50%{transform:rotate(-8deg)}}
   .lead{color:var(--muted);margin:0 0 18px}
-  .kids{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;border-radius:20px;padding:12px 16px 12px 12px;background:linear-gradient(120deg,#3a6fc4,#6a45c0);box-shadow:0 12px 28px -14px rgba(90,120,255,.9);transition:transform .14s}
-  .kids:active{transform:scale(.97)}
-  .kids img{width:54px;height:54px;flex:none}.kids span{flex:1}.kids b{display:block;font-family:var(--display);font-size:20px;line-height:1.1}.kids small{font-size:13.5px;line-height:1.25;display:block;margin-top:3px}.kids i{font-style:normal;font-size:30px;line-height:1}
   h2{font-family:var(--display);font-size:20px;margin:22px 0 10px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
   h2 small{font-family:var(--body);font-weight:400;font-size:13px;color:var(--muted)}
   .add{display:flex;gap:8px}
@@ -121,6 +118,14 @@
   .pick{display:flex;flex-wrap:wrap;gap:7px}
   .pick .opt{padding:9px 12px;font-size:15px}
 
+  .ubk{margin-top:10px;border-radius:16px;padding:12px;background:color-mix(in srgb,#6fb1ff 12%,var(--card))}
+  .ubk p{margin:0 0 7px;font-weight:700;font-size:14.5px}.ubk p+div+p{margin-top:12px}
+  .ubk div{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .ubk button{min-height:46px;border-radius:12px;background:rgba(255,255,255,.07);border:2px solid transparent;font-size:14px;font-weight:500;padding:4px}
+  .ubk button.on{border-color:#6fb1ff;background:rgba(111,177,255,.24);font-weight:700}
+  .klok{height:10px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:12px}
+  .klok i{display:block;height:100%;border-radius:9px;background:var(--c);transform-origin:0 50%;transition:transform .25s linear}
+  .klok.bijna i{background:var(--bad)}
   .beeld{flex:1 1 auto;min-height:150px;margin-top:10px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(0,0,0,.2);overflow:hidden}
   .beeld.open{background:linear-gradient(160deg,#8fc7ff,#3a6fc4)}
   .beeld .dicht{font-size:92px;line-height:1}
@@ -160,7 +165,6 @@
   </div>
   <h1><span>🍻</span> Op café</h1>
   <p class="lead">Geef de gsm rond. Lees de vraag voor, praat, lach, en tik op <b>Volgende</b>.</p>
-  <a class="kids" href="uitbeelden.html"><img src="data/uitbeelden/1f3ad.webp" alt=""><span><b>Uitbeelden</b><small>Apart spel met prentjes, ook voor kinderen die nog niet lezen</small></span><i>›</i></a>
 
   <h2>Wie speelt er mee? <small>mag ook zonder namen</small></h2>
   <form class="add" id="addf" autocomplete="off">
@@ -179,6 +183,7 @@
 
   <h2>Wat spelen we? <small id="mcount"></small></h2>
   <div class="modes" id="modes"></div>
+  <div class="ubk hidden" id="ubk"></div>
 
   <p class="note" id="total"></p>
   <button class="go" id="start">Start ▶</button>
@@ -235,8 +240,9 @@
   const LVL = [null, { e: '😇', n: 'Braaf', d: 'voor iedereen' }, { e: '😈', n: 'Pittig', d: '+ gênant' }, { e: '🌶️', n: 'Stout', d: '18+' }];
 
   /* ---------- instellingen (onthouden) ---------- */
-  const cfg = Object.assign({ players: [], lvl: 1, modes: ['quiz', 'beeld', 'wie', 'praat', 'liever', 'nooit'], themes: [] }, store('cafe_cfg') || {});
+  const cfg = Object.assign({ players: [], lvl: 1, modes: ['quiz', 'beeld', 'wie', 'praat', 'liever', 'nooit'], themes: [], ubl: 3, ubt: 60 }, store('cafe_cfg') || {});
   const save = () => store('cafe_cfg', cfg);
+  if (!cfg.ubnieuw) { cfg.ubnieuw = 1; if (!cfg.modes.includes('beeld')) cfg.modes.push('beeld'); save(); }   // nieuwe spelvorm: één keer vanzelf aan, daarna beslis je zelf
   const THEMAS = GN.CAFE_THEMAS || [], THEMA = {}; THEMAS.forEach((t) => (THEMA[t.id] = t));
   cfg.themes = (cfg.themes || []).filter((id) => THEMA[id]);
 
@@ -275,12 +281,12 @@
     if (id === 'beeld') return all;   // prentjes horen bij geen enkel thema en doen dus altijd mee
     return cfg.themes.length ? all.filter((x) => themasVan(x).some((t) => cfg.themes.includes(t))) : all;
   }
-  const BEELD = (window.UB_ACTS || []).concat((window.UB_PLAAT || []).map((x) => ({ id: x[0], c: x[1], l: x[2], n: x[3] }))).map((x) => ({ k: 'beeld', id: 'ub:' + x.id, p: x.id, text: x.n }));
+  const BEELD = (window.UB_ACTS || []).concat((window.UB_PLAAT || []).map((x) => ({ id: x[0], c: x[1], l: x[2], n: x[3] }))).map((x) => ({ k: 'beeld', id: 'ub:' + x.id, p: x.id, l: x.l, text: x.n }));
   function poolAll(id) {
     const L = cfg.lvl, P = GN.PROMPTS || [], ok = (s) => (s || 1) <= L;
     switch (id) {
       case 'quiz': return GN.QUESTIONS.filter((q) => ['mc', 'tf', 'num', 'bluff'].includes(q.type) && GN.qSpice(q) <= L).map((q) => ({ k: 'quiz', id: q.id, q }));
-      case 'beeld': return BEELD;
+      case 'beeld': return cfg.ubl === 3 ? BEELD : BEELD.filter((x) => x.l === cfg.ubl);
       case 'wie': return GN.WAARSCH.filter((x) => ok(x.spice)).map((x) => ({ k: 'wie', id: 'ws:' + GN.hash(x.q), text: x.q }))
         .concat(P.filter((p) => (p.type === 'wie' || p.type === 'poll') && ok(p.spice)).map((p) => ({ k: p.type === 'poll' ? 'poll' : 'wie', id: p.id, th: p.th, text: p.q })));
       case 'praat': return P.filter((p) => (p.type === 'praat' || p.type === 'wz') && ok(p.spice)).map((p) => ({ k: p.type, id: p.id, th: p.th, text: p.q, bot: p.bot }));
@@ -323,6 +329,9 @@
       const why = m.spice && cfg.lvl < m.spice ? 'Kies eerst 🌶️ Stout.' : m.need && n < m.need ? 'Voeg eerst 2 namen toe.' : leeg(m.id) ? 'Geen vragen in dit thema.' : m.desc;
       return `<button class="mode${on ? ' on' : ''}${lock ? ' lock' : ''}" data-mode="${m.id}" style="--mc:${m.c}"><span class="e">${m.e}</span><b>${m.name}</b><small>${why}</small></button>`;
     }).join('');
+    const ub = cfg.modes.includes('beeld'), knop = (k, o) => '<div>' + o.map(([v, x]) => `<button data-ub="${k}" data-v="${v}" class="${cfg[k] === v ? 'on' : ''}" aria-pressed="${cfg[k] === v}">${x}</button>`).join('') + '</div>';
+    $('#ubk').classList.toggle('hidden', !ub);
+    if (ub) $('#ubk').innerHTML = '<p>🎭 Uitbeelden: hoe moeilijk?</p>' + knop('ubl', [[1, '⭐ Makkelijk'], [2, '⭐⭐ Moeilijker'], [3, '🎲 Door elkaar']]) + '<p>Hoeveel tijd?</p>' + knop('ubt', [[30, '30 sec'], [60, '1 minuut'], [0, 'Geen klok']]);
     const act = activeModes().filter((id) => !leeg(id));
     $('#mcount').textContent = act.length ? act.length + ' gekozen' : 'kies er minstens één';
     $('#total').textContent = ready && act.length ? act.reduce((a, id) => a + cnt[id], 0).toLocaleString('nl-BE') + ' kaarten klaar' : '';
@@ -344,7 +353,8 @@
     save(); drawSetup(); FE.pick('');
   });
   $('#setup').addEventListener('click', (e) => {
-    const d = e.target.closest('[data-del]'), l = e.target.closest('[data-lvl]'), m = e.target.closest('[data-mode]'), th = e.target.closest('[data-th]');
+    const d = e.target.closest('[data-del]'), l = e.target.closest('[data-lvl]'), m = e.target.closest('[data-mode]'), th = e.target.closest('[data-th]'), ub = e.target.closest('[data-ub]');
+    if (ub) { cfg[ub.dataset.ub] = +ub.dataset.v; save(); drawSetup(); return; }
     if (th) {
       const id = th.dataset.th, i = cfg.themes.indexOf(id);
       if (!id) cfg.themes = []; else if (i >= 0) cfg.themes.splice(i, 1); else cfg.themes.push(id);
@@ -392,6 +402,7 @@
   }
 
   function deal(first) {
+    ubStop();
     const it = pickMode();
     G.cur = it; G.done = false; G.n++;
     const card = $('#card');
@@ -506,10 +517,25 @@
   });
 
   /* uitbeelden: kijken, verbergen, spelen, en dan wie het raadde */
+  let ubTik = 0, ubOver = 0;
+  const ubStop = () => { clearInterval(ubTik); ubTik = 0; };
+  function ubStart() {
+    ubStop(); if (!cfg.ubt) return;
+    let t0 = performance.now(), sec = 99;
+    ubTik = setInterval(() => {
+      const t = performance.now(), d = t - t0, k = $('#klok'); t0 = t;
+      if (!k || $('#game').classList.contains('hidden')) return ubStop();
+      if (JONB.isOpen() || document.hidden) return;   // pauze: de klok wacht mee
+      ubOver -= d; k.firstChild.style.transform = 'scaleX(' + Math.max(0, ubOver / (cfg.ubt * 1000)) + ')';
+      const s = Math.ceil(ubOver / 1000); if (s <= 5 && s > 0 && s !== sec) { sec = s; k.classList.add('bijna'); FE.pick(''); }
+      if (ubOver <= 0) { ubStop(); $('#bhow').textContent = '⏰ Tijd is om! Nog net geraden?'; FE.bad(''); }
+    }, 200);
+  }
   function beeld(wat, it) {
-    const prent = (it.p[0] === 'm' ? UB_TEKEN(it.p) : `<img src="data/uitbeelden/${it.p}.webp" alt="">`) + `<b>${esc(it.text)}</b>`, b = $('#beeld'), a = $('#area'), h = $('#bhow');
-    if (wat === 'toon') { b.innerHTML = prent; b.classList.add('open'); h.textContent = 'Onthouden? Verberg het dan en begin.'; a.innerHTML = '<button class="act" data-do="verberg">🙈 Verberg en beeld uit</button>'; FE.pick(''); }
-    else if (wat === 'verberg') { b.innerHTML = '<span class="dicht">🎭</span>'; b.classList.remove('open'); h.textContent = 'Niet praten. De anderen roepen wat het is.'; a.innerHTML = '<button class="act" data-do="geraden">👏 Geraden!</button><div class="tf"><button class="ghost" data-do="toon">👀 Nog eens kijken</button><button class="ghost" data-do="niet">Niet geraden</button></div>'; FE.turn(''); }
+    ubStop();
+    const prent = (it.p[0] === 'm' ? UB_TEKEN(it.p) : `<img src="data/uitbeelden/${it.p}.webp" alt="">`) + `<b>${esc(it.text)}</b>`, b = $('#beeld'), a = $('#area'), h = $('#bhow'), d0 = b.dataset.bezig;
+    if (wat === 'toon') { if (!d0) ubOver = cfg.ubt * 1000; b.innerHTML = prent; b.classList.add('open'); h.textContent = 'Onthouden? Verberg het dan en begin.'; a.innerHTML = '<button class="act" data-do="verberg">🙈 Verberg en beeld uit</button>'; FE.pick(''); }
+    else if (wat === 'verberg') { b.innerHTML = '<span class="dicht">🎭</span>'; b.classList.remove('open'); b.dataset.bezig = 1; h.textContent = 'Niet praten. De anderen roepen wat het is.'; a.innerHTML = (cfg.ubt ? `<div class="klok" id="klok"><i style="transform:scaleX(${Math.max(0, ubOver / (cfg.ubt * 1000))})"></i></div>` : '') + '<button class="act" data-do="geraden">👏 Geraden!</button><div class="tf"><button class="ghost" data-do="toon">👀 Nog eens kijken</button><button class="ghost" data-do="niet">Niet geraden</button></div>'; if (ubOver > 0) ubStart(); FE.turn(''); }
     else {
       G.done = true; b.innerHTML = prent; b.classList.add('open'); const p = player();
       if (wat === 'niet') { h.textContent = 'Volgende keer beter!'; a.innerHTML = ''; FE.bad(''); return; }
